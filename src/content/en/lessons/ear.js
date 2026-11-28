@@ -1,25 +1,25 @@
-// Lesson: Treino de ouvido
+// Lesson: Ear training
 export default {
   id: 'ear',
   module: 'practice',
-  title: 'Treino de ouvido',
+  title: 'Ear training',
   minutes: 10,
   steps: [
     {
-      title: 'Notas',
-      body: '<p>Use o Dó como referência. 5 minutos por dia já ajudam.</p>',
+      title: 'Notes',
+      body: '<p>Use C as your reference. 5 minutes a day already helps.</p>',
       stage: { focus: 'keys' },
       widget: { name: 'noteEarQuiz', props: {} }
     },
     {
-      title: 'Intervalos',
-      body: '<p>Duas notas, uma depois da outra. Qual a distância?</p>',
+      title: 'Intervals',
+      body: '<p>Two notes, one after the other. How far apart are they?</p>',
       stage: { focus: 'keys' },
       widget: { name: 'intervalEarQuiz', props: {} }
     },
     {
-      title: 'Acordes',
-      body: '<p>Maior soa alegre. Menor soa triste.</p>',
+      title: 'Chords',
+      body: '<p>Major sounds happy. Minor sounds sad.</p>',
       stage: { focus: 'keys' },
       widget: { name: 'chordEarQuiz', props: {} }
     }

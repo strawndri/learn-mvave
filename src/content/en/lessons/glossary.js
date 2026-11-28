@@ -1,13 +1,13 @@
-// Lesson: Glossário
+// Lesson: Glossary
 export default {
   id: 'glossary',
   module: 'extras',
-  title: 'Glossário',
+  title: 'Glossary',
   minutes: 3,
   steps: [
     {
-      title: 'Glossário',
-      body: '<p>Busque um termo.</p>',
+      title: 'Glossary',
+      body: '<p>Search for a term.</p>',
       widget: { name: 'glossary', props: {} }
     }
   ]

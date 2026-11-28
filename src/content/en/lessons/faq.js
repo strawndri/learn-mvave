@@ -1,27 +1,27 @@
-// Lesson: Dúvidas
+// Lesson: Questions
 export default {
   id: 'faq',
   module: 'extras',
-  title: 'Dúvidas',
+  title: 'Questions',
   minutes: 5,
   steps: [
     {
-      title: 'Erros comuns',
+      title: 'Common mistakes',
       body: `<ul>
-  <li>Tocar rápido demais;</li>
-  <li>Estudar sem metrônomo;</li>
-  <li>Ombros e pulso tensos;</li>
-  <li>Ignorar os números dos dedos;</li>
-  <li>Parar a cada erro: termine e depois volte ao trecho.</li>
+  <li>Playing too fast;</li>
+  <li>Practicing without a metronome;</li>
+  <li>Tense shoulders and wrists;</li>
+  <li>Ignoring the finger numbers;</li>
+  <li>Stopping at every mistake: finish, then go back to that part.</li>
 </ul>`
     },
     {
-      title: 'Perguntas',
-      body: `<details><summary>Quanto tempo leva?</summary><p>Com prática diária, músicas simples com as duas mãos em 2 a 3 meses.</p></details>
-<details><summary>Preciso de pedal?</summary><p>No começo, não.</p></details>
-<details><summary>Preciso ler partitura?</summary><p>Para tocar com cifra, não. Para ler qualquer música, sim.</p></details>
-<details><summary>O teclado não aparece no site</summary><p>Veja "Se não conectar", na lição Conheça seu teclado.</p></details>
-<details><summary>Os pads e botões são necessários?</summary><p>Não para aprender. Eles servem para produzir música.</p></details>`
+      title: 'Questions',
+      body: `<details><summary>How long does it take?</summary><p>With daily practice, simple songs with both hands in 2 to 3 months.</p></details>
+<details><summary>Do I need a pedal?</summary><p>Not at the start.</p></details>
+<details><summary>Do I need to read sheet music?</summary><p>To play from chord symbols, no. To read any song, yes.</p></details>
+<details><summary>The keyboard does not show up on the site</summary><p>See "If it does not connect" in the Meet your keyboard lesson.</p></details>
+<details><summary>Are the pads and knobs necessary?</summary><p>Not for learning. They are for making music.</p></details>`
     }
   ]
 };

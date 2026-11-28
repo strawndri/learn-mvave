@@ -1,26 +1,26 @@
-// Lesson: Sequências de acordes
+// Lesson: Chord progressions
 export default {
   id: 'progressions',
   module: 'fundamentals',
-  title: 'Sequências de acordes',
+  title: 'Chord progressions',
   minutes: 10,
   steps: [
     {
-      title: 'Graus',
-      body: '<p>Os acordes ganham números romanos: maiúscula é maior, minúscula é menor. <b>I V vi IV</b> em Dó é <b>C G Am F</b>.</p>'
+      title: 'Degrees',
+      body: '<p>Chords get Roman numerals: capital is major, lowercase is minor. <b>I V vi IV</b> in C is <b>C G Am F</b>.</p>'
     },
     {
-      title: 'Toque junto',
-      body: '<p>Ouça a sequência e toque junto.</p>',
+      title: 'Play along',
+      body: '<p>Listen to the progression and play along.</p>',
       stage: { focus: 'keys' },
       widget: { name: 'progressionPlayer', props: {} }
     },
     {
-      title: 'Mão esquerda',
+      title: 'Left hand',
       body: `<ul>
-  <li>Acorde inteiro no tempo 1;</li>
-  <li>Nota grave no tempo 1 e acorde nos outros;</li>
-  <li>Arpejo: uma nota de cada vez.</li>
+  <li>Full chord on beat 1;</li>
+  <li>Low note on beat 1 and chord on the others;</li>
+  <li>Arpeggio: one note at a time.</li>
 </ul>`
     }
   ]

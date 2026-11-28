@@ -1,31 +1,31 @@
-// Lesson: Primeiras músicas
+// Lesson: First songs
 export default {
   id: 'songs',
   module: 'practice',
-  title: 'Primeiras músicas',
+  title: 'First songs',
   minutes: 15,
   steps: [
     {
-      title: 'Como estudar',
+      title: 'How to practice',
       body: `<ol>
-  <li>Ouça a música antes;</li>
-  <li>Estude um pedaço pequeno de cada vez;</li>
-  <li>Toque devagar, sem errar;</li>
-  <li>Depois junte os pedaços.</li>
+  <li>Listen to the song first;</li>
+  <li>Practice one small piece at a time;</li>
+  <li>Play slowly, without mistakes;</li>
+  <li>Then put the pieces together.</li>
 </ol>`
     },
     {
-      title: 'Pratique',
-      body: '<p>Toque a tecla verde. A música espera você.</p>',
+      title: 'Practice',
+      body: '<p>Play the green key. The song waits for you.</p>',
       stage: { focus: 'keys' },
       widget: { name: 'songTrainer', props: {} }
     },
     {
-      title: 'Depois',
+      title: 'Next',
       body: `<ul>
-  <li>Procure partituras de "piano fácil";</li>
-  <li>Synthesia e Flowkey funcionam com o {device};</li>
-  <li>O MuseScore tem partituras grátis.</li>
+  <li>Look for "easy piano" sheet music;</li>
+  <li>Synthesia and Flowkey work with the {device};</li>
+  <li>MuseScore has free sheet music.</li>
 </ul>`
     }
   ]

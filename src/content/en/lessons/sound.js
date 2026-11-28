@@ -1,25 +1,25 @@
-// Lesson: Sons e programas
+// Lesson: Sounds and apps
 export default {
   id: 'sound',
   module: 'extras',
-  title: 'Sons e programas',
+  title: 'Sounds and apps',
   minutes: 6,
   steps: [
     {
-      title: 'De onde sai o som',
+      title: 'Where the sound comes from',
       body: `<ul>
-  <li><b>Este site</b>: abre e toca;</li>
-  <li><b>Sintetizador interno</b> do SMK-37 Pro: ligue um fone, se o seu modelo tiver saída de áudio;</li>
-  <li><b>Apps de aprender</b>: Synthesia, Flowkey, Simply Piano;</li>
-  <li><b>Programas de música</b>: GarageBand no Mac, Reaper, LMMS e Ardour.</li>
+  <li><b>This site</b>: open it and play;</li>
+  <li><b>Built-in synth</b> of the SMK-37 Pro: plug in headphones, if your model has an audio output;</li>
+  <li><b>Learning apps</b>: Synthesia, Flowkey, Simply Piano;</li>
+  <li><b>Music software</b>: GarageBand on Mac, Reaper, LMMS and Ardour.</li>
 </ul>`,
       variants: {
         smk25: {
-          body: `<p>O SMK-25 não tem som próprio: o som sai do computador ou do celular.</p>
+          body: `<p>The SMK-25 has no sound of its own: the sound comes from your computer or phone.</p>
 <ul>
-  <li><b>Este site</b>: abre e toca;</li>
-  <li><b>Apps de aprender</b>: Synthesia, Flowkey, Simply Piano;</li>
-  <li><b>Programas de música</b>: GarageBand no Mac, Reaper, LMMS e Ardour.</li>
+  <li><b>This site</b>: open it and play;</li>
+  <li><b>Learning apps</b>: Synthesia, Flowkey, Simply Piano;</li>
+  <li><b>Music software</b>: GarageBand on Mac, Reaper, LMMS and Ardour.</li>
 </ul>`
         }
       }
@@ -28,17 +28,17 @@ export default {
       title: 'Linux',
       body: `<pre><code>sudo pacman -S fluidsynth soundfont-fluid
 ls /usr/share/soundfonts
-fluidsynth -a pipewire -m alsa_seq /usr/share/soundfonts/ARQUIVO.sf2
+fluidsynth -a pipewire -m alsa_seq /usr/share/soundfonts/FILE.sf2
 aconnect -l
 aconnect 20:0 128:0</code></pre>
-<p class="muted">Troque ARQUIVO e os números das portas pelo que aparecer no seu computador.</p>`
+<p class="muted">Replace FILE and the port numbers with what shows up on your computer.</p>`
     },
     {
-      title: 'Som atrasado',
+      title: 'Delayed sound',
       body: `<ul>
-  <li>Use cabo, não Bluetooth;</li>
-  <li>No programa, diminua o "buffer" de áudio;</li>
-  <li>No Windows, use um driver ASIO.</li>
+  <li>Use a cable, not Bluetooth;</li>
+  <li>In your software, lower the audio "buffer";</li>
+  <li>On Windows, use an ASIO driver.</li>
 </ul>`
     }
   ]

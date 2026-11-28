@@ -18,9 +18,9 @@ import faq from './faq.js';
 import glossary from './glossary.js';
 
 export const MODULES = [
-  { id: 'start', title: 'Começo' },
-  { id: 'fundamentals', title: 'Fundamentos' },
-  { id: 'practice', title: 'Prática' },
+  { id: 'start', title: 'Start' },
+  { id: 'fundamentals', title: 'Basics' },
+  { id: 'practice', title: 'Practice' },
   { id: 'extras', title: 'Extras' }
 ];
 
