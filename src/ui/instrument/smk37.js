@@ -1,5 +1,5 @@
 import { computerKeyFor } from '../../input/computer-keyboard.js';
-import { hitPad, pressNote, releaseNote } from '../../input/note-input.js';
+import { pressNote, pressPad, releaseNote, releasePad } from '../../input/note-input.js';
 import * as synth from '../../audio/synth.js';
 import { UI } from '../../content/en/ui.js';
 import { isBlackKey, midiNoteName, pitchClassName, pitchClassOf } from '../../theory/notes.js';
@@ -8,6 +8,8 @@ import { events } from '../../utils/events.js';
 import { createScope } from '../../utils/scope.js';
 import { attachDrag } from './drag.js';
 import { layoutKeys } from './geometry.js';
+import { isButtonOn, pressButton } from '../../modes/buttons.js';
+import { state as modes } from '../../modes/performance.js';
 import { getDevice } from '../../state/settings.js';
 
 /**
@@ -34,6 +36,20 @@ const groupLabel = (group, left, top) =>
   h('span', { class: 'smk37__label', style: `left:${left}px;top:${top}px` }, UI.instrument.groups[group]);
 
 const ALL_STATES = ['target', 'hint', 'root', 'ok', 'wrong'];
+
+/** Screen text for the active modes, like the keyboard's own screen; null keeps the default text. */
+function screenLines(device) {
+  const parts = [];
+  if (modes.arp.on) parts.push(`ARP ${modes.arp.mode} ${modes.arp.rate}`);
+  if (modes.repeat.on) parts.push(`Repeat ${modes.repeat.rate}`);
+  if (modes.scale.on) parts.push(`Scale ${modes.scale.type}`);
+  if (modes.chord.on) parts.push(`Chord ${modes.chord.mode === 'key' ? (modes.chord.minor ? 'minor' : 'major') : modes.chord.quality}`);
+  if (modes.octave) parts.push(`Octave ${modes.octave > 0 ? '+' : ''}${modes.octave}`);
+  if (modes.transpose) parts.push(`Trans ${modes.transpose > 0 ? '+' : ''}${modes.transpose}`);
+  if (!parts.length) return null;
+  if (device.screen.lines.length === 1) return [parts.length > 1 ? `${parts.length} on` : parts[0].split(' ')[0]];
+  return [parts[0].split(' ')[0], ...parts.slice(0, 4)];
+}
 
 /** options.device: draw this model and ignore the header choice; options.minScale: smallest zoom. */
 export function createInstrument(container, { device: fixedDevice = null, minScale = MIN_SCALE } = {}) {
@@ -135,9 +151,11 @@ export function createInstrument(container, { device: fixedDevice = null, minSca
       h('div', { class: 'smk37__screen', 'data-group': 'screen' }, device.screen.lines.map((line, i) => h('div', { class: i ? '' : 'is-title' }, line))),
       device.screen,
     ));
-    device.screenButtons.tops.forEach((top) => {
+    device.screenButtons.tops.forEach((top, row) => {
+      const labels = device.screenButtons.labels?.[row] ?? ['', ''];
       body.append(place(
-        h('div', { class: 'smk37__screen-buttons', 'data-group': 'screen' }, h('span'), h('span')),
+        h('div', { class: 'smk37__screen-buttons', 'data-group': 'buttons' }, labels.map((label) =>
+          h('span', { class: 'smk37__fn', 'data-button': label || null, title: label || null }, label))),
         { left: device.screenButtons.left, top, width: device.screenButtons.width, height: device.screenButtons.height },
       ));
     });
@@ -164,7 +182,7 @@ export function createInstrument(container, { device: fixedDevice = null, minSca
         value: () => value,
         onChange(next) {
           show(next);
-          events.emit('control:change', { group: 'knobs', index, value: next });
+          events.emit('control:change', { group: 'knobs', index: index + modes.banks.knobs * knobs.count, value: next });
         },
       });
     }
@@ -180,8 +198,12 @@ export function createInstrument(container, { device: fixedDevice = null, minSca
         });
         scope.listen(pad, 'pointerdown', (event) => {
           event.preventDefault();
-          hitPad(index, 100);
+          pad.setPointerCapture?.(event.pointerId);
+          pressPad(index + modes.banks.pads * pads.rows * pads.columns, 100);
         });
+        const release = () => releasePad(index + modes.banks.pads * pads.rows * pads.columns);
+        scope.listen(pad, 'pointerup', release);
+        scope.listen(pad, 'pointercancel', release);
         padElements.push(pad);
         body.append(pad);
       }
@@ -191,8 +213,8 @@ export function createInstrument(container, { device: fixedDevice = null, minSca
         left: pads.left + column * pads.stepX, top: transport.top, width: pads.width,
       }));
     });
-    scope.on('pad:hit', ({ index }) => {
-      const pad = padElements[index];
+    scope.on('pad:lit', ({ index }) => {
+      const pad = padElements[index % padElements.length];
       if (!pad) return;
       pad.classList.add('is-down');
       scope.timeout(() => pad.classList.remove('is-down'), 160);
@@ -223,7 +245,7 @@ export function createInstrument(container, { device: fixedDevice = null, minSca
         value: () => value,
         onChange(next) {
           show(next);
-          events.emit('control:change', { group: 'faders', index, value: next });
+          events.emit('control:change', { group: 'faders', index: index + modes.banks.faders * faders.count, value: next });
         },
       });
     }
@@ -232,11 +254,28 @@ export function createInstrument(container, { device: fixedDevice = null, minSca
       for (let column = 0; column < buttons.columns; column++) {
         const label = buttons.labels?.[row * buttons.columns + column];
         if (label === null) continue;
-        body.append(place(h('div', { class: 'smk37__button', 'data-group': 'buttons' }, label ?? ''), {
+        body.append(place(h('div', { class: 'smk37__button smk37__fn', 'data-group': 'buttons', 'data-button': label ?? null, title: label ?? null }, label ?? ''), {
           left: buttons.left + column * buttons.stepX, top: buttons.top + row * buttons.stepY, width: buttons.width, height: buttons.height,
         }));
       }
     }
+
+    // ----- function buttons: click to use them, lit while their function is on
+    const functionButtons = [...body.querySelectorAll('[data-button]')];
+    functionButtons.forEach((button) => {
+      scope.listen(button, 'pointerdown', (event) => {
+        event.preventDefault();
+        pressButton(button.dataset.button);
+      });
+    });
+    const screen = body.querySelector('.smk37__screen');
+    const showModes = () => {
+      functionButtons.forEach((button) => button.classList.toggle('is-on', isButtonOn(button.dataset.button)));
+      const lines = screenLines(device) ?? device.screen.lines;
+      screen.replaceChildren(...lines.map((line, i) => h('div', { class: i ? '' : 'is-title' }, line)));
+    };
+    showModes();
+    scope.on('performance:change', showModes);
 
     // ----- the keys
     const { keybed: keybedSpec } = device;

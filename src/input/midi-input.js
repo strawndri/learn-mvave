@@ -1,6 +1,6 @@
 import * as synth from '../audio/synth.js';
 import { events } from '../utils/events.js';
-import { FIRST_PAD_NOTE, PAD_COUNT, hitPad, pressNote, releaseNote } from './note-input.js';
+import { FIRST_PAD_NOTE, PAD_COUNT, pressNote, pressPad, releaseNote, releasePad } from './note-input.js';
 
 /**
  * Web MIDI: connect to the keyboard and turn its messages into app events.
@@ -75,12 +75,13 @@ function handleMessage(message) {
   if (isNoteOn) {
     if (channel === DRUM_CHANNEL) {
       const index = data1 - FIRST_PAD_NOTE;
-      if (index >= 0 && index < PAD_COUNT) hitPad(index, data2);
+      if (index >= 0 && index < PAD_COUNT) pressPad(index, data2);
     } else {
       pressNote(data1, data2);
     }
   } else if (isNoteOff) {
     if (channel !== DRUM_CHANNEL) releaseNote(data1);
+    else if (data1 - FIRST_PAD_NOTE >= 0 && data1 - FIRST_PAD_NOTE < PAD_COUNT) releasePad(data1 - FIRST_PAD_NOTE);
   } else if (command === STATUS.CONTROL_CHANGE) {
     if (data1 === CONTROLLER.SUSTAIN) synth.setSustain(data2 >= 64);
     else if (data1 === CONTROLLER.MODULATION) synth.setModulation(data2 / 127);

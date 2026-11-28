@@ -21,7 +21,7 @@ const SMK37 = {
     { id: 'modulation', left: 71, top: 46, width: 34, height: 92 },
   ],
   screen: { left: 128, top: 24, width: 76, height: 76, lines: ['Preset-1', 'Octave 0', 'Channel 1', 'Velocity', 'Tempo 90'] },
-  screenButtons: { left: 128, tops: [112, 131], width: 80, height: 14 },
+  screenButtons: { left: 128, tops: [112, 131], width: 80, height: 14, labels: [['KNOB BANK', 'FADER BANK'], ['OCTAVE-', 'OCTAVE+']] },
   knobs: { count: 8, columns: 8, firstCenterX: 259, spacing: 58.4, top: 26, rowSpacing: 0, size: 34 },
   pads: { columns: 8, rows: 2, left: 240, top: 73, width: 52, height: 37, stepX: 58, stepY: 43 },
   transport: { symbols: ['▶', '❚❚', '■', '«', '»', '‹‹', '››', 'LOOP'], top: 158 },
@@ -35,7 +35,10 @@ const SMK37 = {
     capHeight: 18,
     startValues: [0.55, 0.85, 0.2, 1], // 1 = top of the slot
   },
-  buttons: { rows: 2, columns: 6, left: 718, top: 150, width: 32, height: 14, stepX: 35, stepY: 19 },
+  buttons: {
+    rows: 2, columns: 6, left: 718, top: 150, width: 32, height: 14, stepX: 35, stepY: 19,
+    labels: ['ARP', 'REPEAT', 'SCALE', 'CHORD', 'GLOBE', 'BT', 'PATCH', 'PARA', 'FX', 'SEQ', 'PLAY', 'REC'],
+  },
   keybed: { left: 28, top: 208, height: 172, whiteWidth: 40, whiteStep: 40.7, blackWidth: 24, blackHeight: 106 },
 };
 

@@ -38,7 +38,7 @@
 .smk37__screen .is-title { font-size: 11px; font-weight: 700; }
 .smk37__screen div:nth-child(2n + 1):not(.is-title) { color: #f0a060; }
 .smk37__screen-buttons { display: flex; gap: 4px; }
-.smk37__screen-buttons span { flex: 1; border-radius: 3px; background: #2a2730; }
+.smk37__screen-buttons span { flex: 1; display: flex; align-items: center; justify-content: center; border-radius: 3px; background: #2a2730; color: #e2d6ec; font-size: 6px; font-weight: 700; white-space: nowrap; overflow: hidden; }
 
 /* knobs */
 .smk37__knob {
@@ -84,3 +84,8 @@
 .smk37__key.is-down { background: linear-gradient(180deg, #fce3ee, var(--pink)) !important; transform: translateY(1px); }
 .smk37__key.is-black.is-down { background: linear-gradient(180deg, #d6609f, #a63a78) !important; }
 .smk37 .is-dragging { filter: brightness(1.15); }
+
+/* function buttons: clickable, lit while their function is on */
+.smk37__fn[data-button] { cursor: pointer; }
+.smk37__fn[data-button]:hover { filter: brightness(1.4); }
+.smk37__fn.is-on { background: var(--mint); color: #140a1c; box-shadow: 0 0 10px rgba(142, 227, 210, 0.8); }
