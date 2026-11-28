@@ -1,4 +1,4 @@
-// Lesson: Intervalos (reference table is built from INTERVALS)
+// Lesson: Intervals (reference table is built from INTERVALS)
 import { INTERVALS } from '../../../theory/intervals.js';
 
 const referenceRows = INTERVALS.filter(i => i.reference)
@@ -8,24 +8,24 @@ const referenceRows = INTERVALS.filter(i => i.reference)
 export default {
   id: 'intervals',
   module: 'fundamentals',
-  title: 'Intervalos',
+  title: 'Intervals',
   minutes: 8,
   steps: [
     {
-      title: 'O que é',
-      body: '<p>Intervalo é a distância entre duas notas. Conte as notas incluindo a primeira e a última: Dó, Ré, Mi é uma <b>terça</b>.</p>',
+      title: 'What it is',
+      body: '<p>An interval is the distance between two notes. Count the notes, including the first and the last: C, D, E is a <b>third</b>.</p>',
       stage: { focus: 'keys', keys: [60, 64] }
     },
     {
       title: 'Explore',
-      body: '<p>Escolha uma nota e um intervalo, e ouça.</p>',
+      body: '<p>Pick a note and an interval, and listen.</p>',
       stage: { focus: 'keys' },
       widget: { name: 'intervalExplorer', props: {} }
     },
     {
-      title: 'Músicas para lembrar',
+      title: 'Songs to remember',
       body: `<table class="table">
-  <tr><th>Intervalo</th><th>Começo de</th></tr>
+  <tr><th>Interval</th><th>Starts like</th></tr>
 ${referenceRows}
 </table>`
     }

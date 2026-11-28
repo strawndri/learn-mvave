@@ -1,42 +1,42 @@
-// Lesson: Comece aqui
+// Lesson: Start here
 export default {
   id: 'start',
   module: 'start',
-  title: 'Comece aqui',
+  title: 'Start here',
   minutes: 5,
   steps: [
     {
-      title: 'O que é o seu teclado',
-      body: `<p>O {device} é um <b>teclado controlador MIDI</b>. Ele manda as notas para o computador ou o celular, e o som sai de lá.</p>
-<p class="muted">Os botões mudam um pouco entre o Pro e o Elite. Na dúvida, veja o manual do seu.</p>`,
+      title: 'What your keyboard is',
+      body: `<p>The {device} is a <b>MIDI controller keyboard</b>. It sends the notes to your computer or phone, and the sound comes out there.</p>
+<p class="muted">The buttons are a little different between the Pro and the Elite. If you are not sure, check your manual.</p>`,
       variants: {
         smk25: {
-          body: `<p>O {device} é um <b>teclado controlador MIDI</b>. Ele manda as notas para o computador ou o celular, e o som sai de lá.</p>
-<p class="muted">Ele tem 25 teclas, 8 pads e 8 botões giratórios. Na dúvida, veja o manual.</p>`
+          body: `<p>The {device} is a <b>MIDI controller keyboard</b>. It sends the notes to your computer or phone, and the sound comes out there.</p>
+<p class="muted">It has 25 keys, 8 pads and 8 knobs. If you are not sure, check the manual.</p>`
         }
       }
     },
     {
-      title: 'Conecte',
+      title: 'Connect',
       body: `<ol>
-  <li>Ligue o teclado no computador com o cabo {usb} da caixa;</li>
-  <li>Abra este site no <b>Chrome</b> ou no <b>Edge</b>;</li>
-  <li>Clique em <b>Conectar teclado</b>, no topo, e aceite;</li>
-  <li>Toque uma tecla: ela acende na tela.</li>
+  <li>Plug the keyboard into your computer with the {usb} cable from the box;</li>
+  <li>Open this site in <b>Chrome</b> or <b>Edge</b>;</li>
+  <li>Click <b>Connect keyboard</b> at the top and accept;</li>
+  <li>Press a key: it lights up on the screen.</li>
 </ol>`,
-      hint: 'Se aparecer "permissão negada", clique no cadeado ao lado do endereço e libere o MIDI.'
+      hint: 'If you see "permission denied", click the lock next to the address and allow MIDI.'
     },
     {
-      title: 'Teste o som',
-      body: '<p>Sem teclado? Clique nas teclas ou use <kbd>A</kbd> a <kbd>K</kbd> no computador. <kbd>Z</kbd> e <kbd>X</kbd> mudam a oitava.</p>',
+      title: 'Test the sound',
+      body: '<p>No keyboard? Click the keys or use <kbd>A</kbd> to <kbd>K</kbd> on your computer. <kbd>Z</kbd> and <kbd>X</kbd> change the octave.</p>',
       stage: { focus: 'keys' }
     },
     {
-      title: 'Como estudar',
+      title: 'How to study',
       body: `<ul>
-  <li>Siga as lições na ordem;</li>
-  <li>Cada lição tem passos curtos: leia, toque e avance;</li>
-  <li>Pratique um pouco todo dia.</li>
+  <li>Follow the lessons in order;</li>
+  <li>Each lesson has short steps: read, play and move on;</li>
+  <li>Practice a little every day.</li>
 </ul>`
     }
   ]

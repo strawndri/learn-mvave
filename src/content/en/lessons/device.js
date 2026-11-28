@@ -1,141 +1,141 @@
-// Lesson: Conheça seu teclado
+// Lesson: Meet your keyboard
 export default {
   id: 'device',
   module: 'start',
-  title: 'Conheça seu teclado',
+  title: 'Meet your keyboard',
   minutes: 10,
   steps: [
     {
-      title: 'As duas rodas',
-      body: `<p>À esquerda do teclado ficam duas rodas. Elas mudam o som da nota que você está tocando:</p>
+      title: 'The two wheels',
+      body: `<p>On the left of the keyboard there are two wheels. They change the sound of the note you are playing:</p>
 <ul>
-  <li><b>Pitch bend</b> (a da esquerda): entorta a nota, para cima ou para baixo;</li>
-  <li><b>Modulação</b> (a da direita): faz a nota tremer de leve. Esse efeito se chama <b>vibrato</b>.</li>
+  <li><b>Pitch bend</b> (the left one): bends the note up or down;</li>
+  <li><b>Modulation</b> (the right one): makes the note shake a little. This effect is called <b>vibrato</b>.</li>
 </ul>
-<p class="muted">Nos próximos passos você ouve cada efeito e depois testa.</p>`,
+<p class="muted">In the next steps you hear each effect and then try it.</p>`,
       stage: { focus: 'wheels' },
       variants: {
         smk25: {
-          title: 'As duas faixas',
-          body: `<p>À esquerda do teclado ficam duas faixas de toque. Você desliza o dedo nelas para mudar o som da nota que está tocando:</p>
+          title: 'The two touch strips',
+          body: `<p>On the left of the keyboard there are two touch strips. You slide your finger on them to change the sound of the note you are playing:</p>
 <ul>
-  <li><b>Pitch</b> (a da esquerda): entorta a nota, para cima ou para baixo;</li>
-  <li><b>Modulação</b> (a da direita): faz a nota tremer de leve. Esse efeito se chama <b>vibrato</b>.</li>
+  <li><b>Pitch</b> (the left one): bends the note up or down;</li>
+  <li><b>Modulation</b> (the right one): makes the note shake a little. This effect is called <b>vibrato</b>.</li>
 </ul>
-<p class="muted">Nos próximos passos você ouve cada efeito e depois testa.</p>`
+<p class="muted">In the next steps you hear each effect and then try it.</p>`
         }
       }
     },
     {
-      title: 'Pitch bend: entortar a nota',
-      body: `<p>No piano, para ir de uma nota à outra você troca de tecla e a nota <i>pula</i>. O pitch bend faz a nota <i>deslizar</i>, sem pular, passando por todos os sons entre uma tecla e outra.</p>
-<p>É o mesmo efeito de quando o guitarrista puxa a corda para o lado e a nota sobe. Aqui a roda sobe e desce até 2 teclas (2 semitons).</p>
-<p>Aperte o botão e ouça a mesma nota subir, voltar, descer e voltar.</p>`,
+      title: 'Pitch bend: bending the note',
+      body: `<p>On a piano, to go from one note to another you change keys and the note <i>jumps</i>. Pitch bend makes the note <i>slide</i>, without jumping, through all the sounds between one key and the next.</p>
+<p>It is the same effect as when a guitarist pulls the string to the side and the note goes up. Here the wheel goes up and down by up to 2 keys (2 half steps).</p>
+<p>Press the button and hear the same note go up, come back, go down and come back.</p>`,
       stage: { focus: 'wheels' },
       variants: {
         smk25: {
-          body: `<p>No piano, para ir de uma nota à outra você troca de tecla e a nota <i>pula</i>. O pitch bend faz a nota <i>deslizar</i>, sem pular, passando por todos os sons entre uma tecla e outra.</p>
-<p>É o mesmo efeito de quando o guitarrista puxa a corda para o lado e a nota sobe. Aqui a faixa de pitch sobe e desce até 2 teclas (2 semitons). O meio da faixa é a nota normal.</p>
-<p>Aperte o botão e ouça a mesma nota subir, voltar, descer e voltar.</p>`
+          body: `<p>On a piano, to go from one note to another you change keys and the note <i>jumps</i>. Pitch bend makes the note <i>slide</i>, without jumping, through all the sounds between one key and the next.</p>
+<p>It is the same effect as when a guitarist pulls the string to the side and the note goes up. Here the pitch strip goes up and down by up to 2 keys (2 half steps). The middle of the strip is the normal note.</p>
+<p>Press the button and hear the same note go up, come back, go down and come back.</p>`
         }
       },
       widget: { name: 'soundDemo', props: { kind: 'bend' } }
     },
     {
-      title: 'Teste o pitch bend',
-      body: `<p>Segure uma tecla e mexa na roda da esquerda, para cima e para baixo. Solte a roda: ela volta sozinha ao centro e a nota volta ao normal.</p>
-<p class="muted">Dica: toque uma nota longa e suba a roda devagar. Depois tente subir rápido e soltar.</p>`,
+      title: 'Try pitch bend',
+      body: `<p>Hold a key and move the left wheel up and down. Let go of the wheel: it returns to the center by itself and the note goes back to normal.</p>
+<p class="muted">Tip: play a long note and move the wheel up slowly. Then try moving it up fast and letting go.</p>`,
       stage: { focus: 'wheels' },
       task: { type: 'wheel', which: 'pitch' },
-      hint: 'Mexa na roda da esquerda enquanto segura uma tecla.',
+      hint: 'Move the left wheel while you hold a key.',
       variants: {
         smk25: {
-          body: `<p>Segure uma tecla e deslize o dedo na faixa da esquerda, para cima e para baixo. Tire o dedo: a nota volta ao normal sozinha.</p>
-<p class="muted">Dica: toque uma nota longa e suba o dedo devagar. Depois tente subir rápido e soltar.</p>`,
-          hint: 'Deslize o dedo na faixa da esquerda enquanto segura uma tecla.'
+          body: `<p>Hold a key and slide your finger on the left strip, up and down. Lift your finger: the note goes back to normal by itself.</p>
+<p class="muted">Tip: play a long note and slide your finger up slowly. Then try sliding up fast and letting go.</p>`,
+          hint: 'Slide your finger on the left strip while you hold a key.'
         }
       }
     },
     {
-      title: 'Modulação: vibrato',
-      body: `<p>Vibrato é um tremido leve: a nota sobe e desce um pouquinho, muitas vezes por segundo. Cantores e violinistas fazem isso para a nota soar mais viva, em vez de dura e reta.</p>
-<p>Aperte o botão e ouça a mesma nota reta, depois com vibrato leve e depois com vibrato forte.</p>`,
+      title: 'Modulation: vibrato',
+      body: `<p>Vibrato is a light shake: the note goes up and down a tiny bit, many times per second. Singers and violinists do this to make the note sound more alive, instead of hard and flat.</p>
+<p>Press the button and hear the same note straight, then with light vibrato, then with strong vibrato.</p>`,
       stage: { focus: 'wheels' },
       widget: { name: 'soundDemo', props: { kind: 'vibrato' } }
     },
     {
-      title: 'Teste a modulação',
-      body: `<p>Segure uma tecla e suba a roda da direita aos poucos. Quanto mais alta, mais forte o vibrato.</p>
-<p class="muted">Essa roda não volta sozinha. Quando terminar, desça ela até o fim para o vibrato parar.</p>`,
+      title: 'Try modulation',
+      body: `<p>Hold a key and move the right wheel up little by little. The higher it goes, the stronger the vibrato.</p>
+<p class="muted">This wheel does not return by itself. When you finish, move it all the way down to stop the vibrato.</p>`,
       stage: { focus: 'wheels' },
       task: { type: 'wheel', which: 'mod' },
-      hint: 'Mexa na roda da direita enquanto segura uma tecla.',
+      hint: 'Move the right wheel while you hold a key.',
       variants: {
         smk25: {
-          body: `<p>Segure uma tecla e deslize o dedo para cima na faixa da direita, aos poucos. Quanto mais alto, mais forte o vibrato.</p>
-<p class="muted">Quando terminar, desça o dedo até o fim da faixa para o vibrato parar.</p>`,
-          hint: 'Deslize o dedo na faixa da direita enquanto segura uma tecla.'
+          body: `<p>Hold a key and slide your finger up the right strip, little by little. The higher it goes, the stronger the vibrato.</p>
+<p class="muted">When you finish, slide your finger all the way down the strip to stop the vibrato.</p>`,
+          hint: 'Slide your finger on the right strip while you hold a key.'
         }
       }
     },
     {
-      title: 'Tela',
-      body: '<p>A tela fica no meio do teclado. Veja no manual do seu modelo o que ela mostra.</p>',
+      title: 'Screen',
+      body: '<p>The screen is in the middle of the keyboard. Check the manual for your model to see what it shows.</p>',
       stage: { focus: 'screen' },
       variants: {
         smk25: {
-          title: 'Visor',
-          body: `<p>O visor é pequeno, com 3 números. Ele mostra valores como o andamento (BPM) do arpejador.</p>
-<p class="muted">Quando ele pisca sozinho, a bateria está fraca: ligue o cabo para carregar.</p>`
+          title: 'Display',
+          body: `<p>The display is small, with 3 digits. It shows values like the tempo (BPM) of the arpeggiator.</p>
+<p class="muted">When it blinks by itself, the battery is low: plug in the cable to charge.</p>`
         }
       }
     },
     {
-      title: 'Botões giratórios',
-      body: `<p>Os botões giratórios não tocam nota. Cada um muda uma coisa no programa de som, como o volume ou um efeito. O que cada botão muda depende de como o programa foi configurado.</p>
-<p class="muted">Para ver o número que cada botão envia, use o "Teste do teclado MIDI" na prática livre.</p>`,
+      title: 'Knobs',
+      body: `<p>The knobs do not play notes. Each one changes something in the sound app, like the volume or an effect. What each knob changes depends on how the app was set up.</p>
+<p class="muted">To see the number each knob sends, use the "MIDI keyboard test" in the playground.</p>`,
       stage: { focus: 'knobs' },
       task: { type: 'control', group: 'knobs', index: 0 },
-      hint: 'Gire o primeiro botão.',
+      hint: 'Turn the first knob.',
       variants: {
         smk25: {
-          body: `<p>São 8 botões giratórios. Eles não tocam nota: cada um muda uma coisa no programa de som, como o volume ou um efeito. O que cada botão muda depende de como o programa foi configurado.</p>
-<p>O botão <b>KNOB-B</b> troca os 8 botões para um segundo grupo (9 a 16). Assim você tem 16 ajustes com 8 botões.</p>
-<p class="muted">Para ver o número que cada botão envia, use o "Teste do teclado MIDI" na prática livre.</p>`
+          body: `<p>There are 8 knobs. They do not play notes: each one changes something in the sound app, like the volume or an effect. What each knob changes depends on how the app was set up.</p>
+<p>The <b>KNOB-B</b> button switches the 8 knobs to a second group (9 to 16). This gives you 16 controls with 8 knobs.</p>
+<p class="muted">To see the number each knob sends, use the "MIDI keyboard test" in the playground.</p>`
         }
       }
     },
     {
       title: 'Pads',
-      body: `<p>Os pads são quadrados que você aperta com a ponta dos dedos. Cada pad toca um som de bateria: bumbo, caixa, prato.</p>
-<p class="muted">Quanto mais forte você bate, mais alto o som, como nas teclas.</p>`,
+      body: `<p>The pads are squares that you press with your fingertips. Each pad plays a drum sound: kick, snare, cymbal.</p>
+<p class="muted">The harder you hit, the louder the sound, like on the keys.</p>`,
       stage: { focus: 'pads', pads: [0] },
       task: { type: 'pad', index: 0 },
-      hint: 'Aperte o primeiro pad.',
+      hint: 'Press the first pad.',
       variants: {
         smk25: {
-          body: `<p>Os 8 pads são quadrados que você aperta com a ponta dos dedos. Cada pad toca um som de bateria: bumbo, caixa, prato.</p>
-<p>O botão <b>PAD-B</b> troca para um segundo grupo de pads (9 a 16).</p>
-<p class="muted">Quanto mais forte você bate, mais alto o som, como nas teclas.</p>`
+          body: `<p>The 8 pads are squares that you press with your fingertips. Each pad plays a drum sound: kick, snare, cymbal.</p>
+<p>The <b>PAD-B</b> button switches to a second group of pads (9 to 16).</p>
+<p class="muted">The harder you hit, the louder the sound, like on the keys.</p>`
         }
       }
     },
     {
       title: 'Faders',
-      body: `<p>Os faders são as barras que deslizam. Como os botões giratórios, eles mudam uma coisa no programa, como o volume de um instrumento. Para cima aumenta, para baixo diminui.</p>
-<p class="muted">Veja no manual do seu modelo o que cada um controla.</p>`,
+      body: `<p>The faders are the bars that slide. Like the knobs, they change something in the app, like the volume of an instrument. Up increases it, down decreases it.</p>
+<p class="muted">Check your model's manual to see what each one controls.</p>`,
       stage: { focus: 'faders' },
       task: { type: 'control', group: 'faders', index: 0 },
-      hint: 'Deslize o primeiro fader.',
+      hint: 'Slide the first fader.',
       variants: {
         smk25: {
-          title: 'ARP e SC/CH',
-          body: `<p>O SMK-25 não tem faders. No lugar, ele tem dois botões que ajudam a tocar:</p>
+          title: 'ARP and SC/CH',
+          body: `<p>The SMK-25 has no faders. Instead, it has two buttons that help you play:</p>
 <ul>
-  <li><b>ARP</b> (arpejador): você segura um acorde e o teclado toca as notas uma de cada vez, no andamento escolhido;</li>
-  <li><b>SC/CH</b> (escala e acorde): no modo escala, toda tecla cai dentro da escala escolhida; no modo acorde, cada tecla toca um acorde inteiro.</li>
+  <li><b>ARP</b> (arpeggiator): you hold a chord and the keyboard plays the notes one at a time, at the tempo you choose;</li>
+  <li><b>SC/CH</b> (scale and chord): in scale mode, every key falls inside the chosen scale; in chord mode, each key plays a whole chord.</li>
 </ul>
-<p class="muted">Para mudar os ajustes, segure ARP ou SC/CH e aperte a tecla marcada no painel. O manual explica cada uma.</p>`,
+<p class="muted">To change the settings, hold ARP or SC/CH and press the key marked on the panel. The manual explains each one.</p>`,
           stage: { focus: 'buttons' },
           task: null,
           hint: null
@@ -143,40 +143,40 @@ export default {
       }
     },
     {
-      title: 'Botões',
-      body: `<p>Os botões de oitava deixam o teclado mais grave ou mais agudo. Uma oitava são 12 teclas: a nota é a mesma, só que mais grave ou mais aguda. Use isso quando a música pedir notas além das {keys} teclas.</p>
-<p>A entrada USB-C dá energia e conecta o teclado ao computador.</p>`,
+      title: 'Buttons',
+      body: `<p>The octave buttons make the keyboard lower or higher. An octave is 12 keys: the note is the same, just lower or higher. Use this when the music asks for notes beyond the {keys} keys.</p>
+<p>The USB-C port gives power and connects the keyboard to the computer.</p>`,
       stage: { focus: 'buttons' },
       variants: {
         smk25: {
-          body: `<p><b>OCT-</b> e <b>OCT+</b> deixam o teclado mais grave ou mais agudo. Uma oitava são 12 teclas: a nota é a mesma, só que mais grave ou mais aguda. Use isso quando a música pedir notas além das 25 teclas. Aperte os dois juntos para voltar ao normal.</p>
+          body: `<p><b>OCT-</b> and <b>OCT+</b> make the keyboard lower or higher. An octave is 12 keys: the note is the same, just lower or higher. Use this when the music asks for notes beyond the 25 keys. Press both together to go back to normal.</p>
 <ul>
-  <li><b>PLAY</b>, <b>STOP</b> e <b>REC</b> tocam, param e gravam no programa de música;</li>
-  <li><b>BT</b> liga o Bluetooth: segure até a luz piscar.</li>
+  <li><b>PLAY</b>, <b>STOP</b> and <b>REC</b> play, stop and record in the music app;</li>
+  <li><b>BT</b> turns on Bluetooth: hold it until the light blinks.</li>
 </ul>
-<p>A entrada USB atrás dá energia e conecta o teclado ao computador.</p>`
+<p>The USB port on the back gives power and connects the keyboard to the computer.</p>`
         }
       }
     },
     {
-      title: 'Teclas',
-      body: `<p>As teclas tocam as notas. Mais força, mais volume. Ouça a diferença:</p>`,
+      title: 'Keys',
+      body: `<p>The keys play the notes. More force, more volume. Hear the difference:</p>`,
       stage: { focus: 'keys' },
       widget: { name: 'soundDemo', props: { kind: 'velocity' } }
     },
     {
-      title: 'Se não conectar',
+      title: 'If it does not connect',
       body: `<ul>
-  <li>Use o cabo da caixa: alguns cabos só carregam;</li>
-  <li>Use Chrome ou Edge. O Safari não funciona;</li>
-  <li>Feche outros programas de música;</li>
-  <li>Recarregue a página e clique em Conectar de novo.</li>
+  <li>Use the cable from the box: some cables only charge;</li>
+  <li>Use Chrome or Edge. Safari does not work;</li>
+  <li>Close other music apps;</li>
+  <li>Reload the page and click Connect again.</li>
 </ul>`
     },
     {
-      title: 'Descubra o alcance',
-      body: `<p>Toque a tecla mais à esquerda e a mais à direita.</p>
-<p class="muted">Se a mais grave não for um Dó, ajuste com os botões de oitava.</p>`,
+      title: 'Find your range',
+      body: `<p>Play the key on the far left and the key on the far right.</p>
+<p class="muted">If the lowest one is not a C, adjust it with the octave buttons.</p>`,
       stage: { focus: 'keys' },
       widget: { name: 'keyFinder', props: {} }
     }

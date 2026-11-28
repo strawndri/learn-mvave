@@ -1,27 +1,27 @@
-// Lesson: Ritmo
+// Lesson: Rhythm
 export default {
   id: 'rhythm',
   module: 'fundamentals',
-  title: 'Ritmo',
+  title: 'Rhythm',
   minutes: 8,
   steps: [
     {
-      title: 'Pulso e andamento',
+      title: 'Pulse and tempo',
       body: `<ul>
-  <li><b>Pulso</b>: a batida fixa, como bater o pé;</li>
-  <li><b>Andamento</b>: a velocidade, em bpm. 60 bpm é uma batida por segundo;</li>
-  <li><b>Compasso</b>: grupos de batidas. Em 4/4, conte 1 2 3 4.</li>
+  <li><b>Pulse</b>: the steady beat, like tapping your foot;</li>
+  <li><b>Tempo</b>: the speed, in bpm. 60 bpm is one beat per second;</li>
+  <li><b>Measure</b>: groups of beats. In 4/4, count 1 2 3 4.</li>
 </ul>`
     },
     {
-      title: 'Metrônomo',
-      body: '<p>Toque uma nota a cada clique, a 60 bpm.</p>',
+      title: 'Metronome',
+      body: '<p>Play one note on each click, at 60 bpm.</p>',
       stage: { focus: 'keys' },
       widget: { name: 'metronome', props: {} }
     },
     {
-      title: 'Duração das notas',
-      body: '<p class="muted">Para colcheias, conte "1 e 2 e 3 e 4 e".</p>',
+      title: 'Note lengths',
+      body: '<p class="muted">For eighth notes, count "1 and 2 and 3 and 4 and".</p>',
       visual: { name: 'noteValues' }
     }
   ]

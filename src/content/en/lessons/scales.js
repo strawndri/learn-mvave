@@ -1,39 +1,39 @@
-// Lesson: Escalas
+// Lesson: Scales
 export default {
   id: 'scales',
   module: 'fundamentals',
-  title: 'Escalas',
+  title: 'Scales',
   minutes: 12,
   steps: [
     {
-      title: 'Tom e semitom',
+      title: 'Whole step and half step',
       body: `<ul>
-  <li><b>Semitom</b>: a tecla vizinha. Mi para Fá;</li>
-  <li><b>Tom</b>: pula uma tecla. Dó para Ré.</li>
+  <li><b>Half step</b>: the next key. E to F;</li>
+  <li><b>Whole step</b>: skips one key. C to D.</li>
 </ul>`,
       stage: { focus: 'keys', keys: [64, 65, 60, 62] }
     },
     {
-      title: 'Escala maior',
-      body: `<p>Padrão: <b>T T S T T T S</b>. Em Dó, só teclas brancas.</p>
-<div class="callout callout--try"><b>Tente</b><p>Troque para Sol e Fá e veja quais pretas entram.</p></div>`,
+      title: 'Major scale',
+      body: `<p>Pattern: <b>W W H W W W H</b>. In C, only white keys.</p>
+<div class="callout callout--try"><b>Try it</b><p>Switch to G and F and see which black keys appear.</p></div>`,
       stage: { focus: 'keys' },
       widget: { name: 'scaleExplorer', props: {} }
     },
     {
-      title: 'Maior e menor',
+      title: 'Major and minor',
       body: `<ul>
-  <li>A menor tem outro padrão: <b>T S T T S T T</b>;</li>
-  <li>Ela soa mais triste;</li>
-  <li>Lá menor usa as mesmas teclas de Dó maior.</li>
+  <li>The minor scale has another pattern: <b>W H W W H W W</b>;</li>
+  <li>It sounds sadder;</li>
+  <li>A minor uses the same keys as C major.</li>
 </ul>`,
       stage: { focus: 'keys', keys: [69, 71, 72, 74, 76, 77, 79, 81] }
     },
     {
-      title: 'Dedos da escala',
+      title: 'Scale fingering',
       body: `<ul>
-  <li>Mão direita: 1 2 3, passa o polegar por baixo, 1 2 3 4 5;</li>
-  <li>Mão esquerda: 5 4 3 2 1, cruza o 3 por cima, 3 2 1.</li>
+  <li>Right hand: 1 2 3, tuck the thumb under, 1 2 3 4 5;</li>
+  <li>Left hand: 5 4 3 2 1, cross finger 3 over, 3 2 1.</li>
 </ul>`,
       stage: { focus: 'keys', keys: [60, 62, 64, 65, 67, 69, 71, 72] },
       widget: {

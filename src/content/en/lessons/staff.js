@@ -1,51 +1,51 @@
-// Lesson: Partitura
+// Lesson: Reading music
 export default {
   id: 'staff',
   module: 'fundamentals',
-  title: 'Partitura',
+  title: 'Reading music',
   minutes: 12,
   steps: [
     {
-      title: 'Pauta e claves',
+      title: 'Staff and clefs',
       body: `<ul>
-  <li>As notas ficam em 5 linhas. Mais alto na pauta, mais agudo;</li>
-  <li><b>Clave de Sol</b>: mão direita;</li>
-  <li><b>Clave de Fá</b>: mão esquerda.</li>
+  <li>Notes sit on 5 lines. The higher on the staff, the higher the sound;</li>
+  <li><b>Treble clef</b>: right hand;</li>
+  <li><b>Bass clef</b>: left hand.</li>
 </ul>
-<p class="muted">O Dó central fica na linha curta entre as duas.</p>`,
+<p class="muted">Middle C sits on the short line between the two.</p>`,
       visual: {
         name: 'staff',
         props: { clef: 'grand', notes: [48, 55, 60, 64, 67, 72], labels: true }
       }
     },
     {
-      title: 'Nomes das linhas',
+      title: 'Line and space names',
       body: `<table class="table">
-  <tr><th></th><th>Linhas, de baixo para cima</th><th>Espaços</th></tr>
-  <tr><td><b>Clave de Sol</b></td><td>Mi Sol Si Ré Fá</td><td>Fá Lá Dó Mi</td></tr>
-  <tr><td><b>Clave de Fá</b></td><td>Sol Si Ré Fá Lá</td><td>Lá Dó Mi Sol</td></tr>
+  <tr><th></th><th>Lines, from bottom to top</th><th>Spaces</th></tr>
+  <tr><td><b>Treble clef</b></td><td>E G B D F</td><td>F A C E</td></tr>
+  <tr><td><b>Bass clef</b></td><td>G B D F A</td><td>A C E G</td></tr>
 </table>`
     },
     {
-      title: 'Notas na clave de Sol',
-      body: '<p>Veja as linhas e os espaços da clave de Sol com os nomes das notas.</p>',
+      title: 'Notes in the treble clef',
+      body: '<p>See the lines and spaces of the treble clef with the note names.</p>',
       visual: {
         name: 'staff',
         props: { clef: 'treble', notes: [64, 67, 71, 74, 77, 65, 69, 72, 76], labels: true }
       }
     },
     {
-      title: 'Sinais',
+      title: 'Signs',
       body: `<ul>
-  <li><b>♯</b> sobe meio tom;</li>
-  <li><b>♭</b> desce meio tom;</li>
-  <li><b>♮</b> cancela o sinal;</li>
-  <li><b>p</b> é fraco e <b>f</b> é forte.</li>
+  <li><b>♯</b> raises a half step;</li>
+  <li><b>♭</b> lowers a half step;</li>
+  <li><b>♮</b> cancels the sign;</li>
+  <li><b>p</b> is soft and <b>f</b> is loud.</li>
 </ul>`
     },
     {
-      title: 'Treino',
-      body: '<p>Diga o nome da nota. Também vale tocar no teclado.</p>',
+      title: 'Practice',
+      body: '<p>Say the name of the note. You can also play it on the keyboard.</p>',
       stage: { focus: 'keys' },
       widget: { name: 'staffQuiz', props: {} }
     }

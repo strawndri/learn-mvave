@@ -1,36 +1,36 @@
-// Lesson: Postura e dedos
+// Lesson: Posture and fingers
 export default {
   id: 'posture',
   module: 'fundamentals',
-  title: 'Postura e dedos',
+  title: 'Posture and fingers',
   minutes: 8,
   steps: [
     {
-      title: 'Como sentar',
+      title: 'How to sit',
       body: `<ul>
-  <li>Cotovelos na altura das teclas;</li>
-  <li>Costas retas e pés no chão;</li>
-  <li>Ombros soltos.</li>
+  <li>Elbows at the height of the keys;</li>
+  <li>Straight back and feet on the floor;</li>
+  <li>Relaxed shoulders.</li>
 </ul>`
     },
     {
-      title: 'Como pôr a mão',
+      title: 'Hand position',
       body: `<ul>
-  <li>Dedos curvos, como se segurasse uma bola;</li>
-  <li>Toque com a ponta dos dedos;</li>
-  <li>Pulso solto, nem caído, nem alto.</li>
+  <li>Curved fingers, as if you were holding a ball;</li>
+  <li>Play with the tips of your fingers;</li>
+  <li>Relaxed wrist, not low and not high.</li>
 </ul>
-<div class="callout callout--warn"><b>Atenção</b><p>Se doer, pare e descanse.</p></div>`
+<div class="callout callout--warn"><b>Careful</b><p>If it hurts, stop and rest.</p></div>`
     },
     {
-      title: 'Números dos dedos',
-      body: '<p>O polegar é o <b>1</b> nas duas mãos.</p>',
+      title: 'Finger numbers',
+      body: '<p>The thumb is <b>1</b> on both hands.</p>',
       visual: { name: 'hands' }
     },
     {
-      title: 'Cinco dedos',
-      body: `<p>Um dedo em cada tecla, do Dó ao Sol.</p>
-<div class="callout callout--try"><b>Tente</b><p>Toque 1 2 3 4 5 4 3 2 1, devagar, com cada mão.</p></div>`,
+      title: 'Five fingers',
+      body: `<p>One finger on each key, from C to G.</p>
+<div class="callout callout--try"><b>Try it</b><p>Play 1 2 3 4 5 4 3 2 1, slowly, with each hand.</p></div>`,
       stage: { focus: 'keys', keys: [60, 62, 64, 65, 67], labels: 'names' },
       widget: {
         name: 'fingering',
