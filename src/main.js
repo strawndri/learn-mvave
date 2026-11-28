@@ -7,6 +7,7 @@ import { installComputerKeyboard } from './input/computer-keyboard.js';
 import { reconnectMidiIfGranted } from './input/midi-input.js';
 import { renderDonePage } from './pages/done-page.js';
 import { renderFreePlayPage } from './pages/free-play-page.js';
+import { renderHomePage } from './pages/home-page.js';
 import { renderLessonMapPage } from './pages/lesson-map-page.js';
 import { renderLessonPage } from './pages/lesson-page.js';
 import { renderReferencesPage } from './pages/references-page.js';
@@ -29,8 +30,9 @@ document.getElementById('app').append(
 
 startRouter({
   container: main,
-  fallback: 'lessons',
+  fallback: 'home',
   routes: {
+    home: renderHomePage,
     lessons: renderLessonMapPage,
     lesson: renderLessonPage,
     done: renderDonePage,

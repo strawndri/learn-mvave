@@ -1,10 +1,10 @@
-/* The SMK-37 drawing. All sizes are in "device pixels" of a 953 x 380 body that is scaled by JavaScript. */
+/* The SMK-37 and SMK-25 drawings. All sizes are in "device pixels" of a body (953 x 380 for the SMK-37, see geometry.js) that is scaled by JavaScript. */
 
 .smk37__scaler { margin: 0 auto; }
 .smk37__body {
   position: relative;
-  width: 953px;
-  height: 380px;
+  width: var(--device-width, 953px);
+  height: var(--device-height, 380px);
   border-radius: 14px;
   background: linear-gradient(180deg, #f1eff3, #d9d6de);
   box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.85);
@@ -60,10 +60,10 @@
 /* faders and extra buttons */
 .smk37__slot { border-radius: 2px; background: #b3aebb; }
 .smk37__cap { border-radius: 3px; background: linear-gradient(180deg, #3a353f, #1b181f); cursor: ns-resize; }
-.smk37__button { border-radius: 3px; background: #2a2730; }
+.smk37__button { display: flex; align-items: center; justify-content: center; border-radius: 3px; background: #2a2730; color: #e2d6ec; font-size: 7px; font-weight: 700; letter-spacing: 0.02em; }
 
 /* keys */
-.smk37__keybed { left: 0; width: 953px; height: 172px; }
+.smk37__keybed { left: 0; width: var(--device-width, 953px); height: 172px; }
 .smk37__key { position: absolute; top: 0; box-sizing: border-box; cursor: pointer; }
 .smk37__key.is-white { border-right: 1px solid #b9b4c0; border-radius: 0 0 5px 5px; background: linear-gradient(180deg, #fff, #ece8f0); }
 .smk37__key.is-black { z-index: 2; border-radius: 0 0 4px 4px; background: linear-gradient(180deg, #2b2830, #0e0c10); box-shadow: 0 2px 3px rgba(0, 0, 0, 0.35); }

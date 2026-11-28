@@ -3,7 +3,7 @@ import { CHORD_TEXT } from '../content/pt-BR/music-terms.js';
 import { UI } from '../content/pt-BR/ui.js';
 import { chordMidis, chordName } from '../theory/chords.js';
 import { INTERVALS, findInterval } from '../theory/intervals.js';
-import { FIRST_KEY_MIDI, LAST_KEY_MIDI } from '../ui/instrument/geometry.js';
+import { getDevice } from '../state/settings.js';
 import { ROOT_NOTES, isBlackKey, midiNoteName, pitchClassName, pitchClassOf, NATURAL_PITCH_CLASSES } from '../theory/notes.js';
 import { button, createPlayer } from '../ui/components.js';
 import { createStaff } from '../ui/staff.js';
@@ -23,7 +23,7 @@ const pitchClassOptions = (pitchClasses) =>
 /** "Which key is lit?" The key is lit on the instrument; the names are hidden. */
 export function mountKeyQuiz(container, context) {
   const keyQuestion = (onlyWhiteKeys) => ({ instrument }) => {
-    const candidates = notesInRange(FIRST_KEY_MIDI, LAST_KEY_MIDI).filter((midi) => !onlyWhiteKeys || !isBlackKey(midi));
+    const candidates = notesInRange(getDevice().keys.first, getDevice().keys.last).filter((midi) => !onlyWhiteKeys || !isBlackKey(midi));
     const midi = pickRandom(candidates);
     instrument.markKeys([midi], 'target');
     return {

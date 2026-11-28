@@ -1,5 +1,5 @@
 import {
-  LESSONS, MODULES, firstUnfinishedLesson, lessonNumber, lessonStatus, lessonsInModule,
+  MODULES, firstUnfinishedLesson, getLessons, lessonNumber, lessonStatus, lessonsInModule,
 } from '../app/catalog.js';
 import { UI } from '../content/pt-BR/ui.js';
 import { isLessonDone } from '../state/progress.js';
@@ -22,12 +22,13 @@ function lessonRow(lesson) {
 
 /** The list of lessons grouped by module, with a shortcut to continue where the player stopped. */
 export function renderLessonMapPage(container) {
-  const doneCount = LESSONS.filter((lesson) => isLessonDone(lesson.id)).length;
+  const allLessons = getLessons();
+  const doneCount = allLessons.filter((lesson) => isLessonDone(lesson.id)).length;
   const next = firstUnfinishedLesson();
 
   const header = h('header', { class: 'map__head' },
-    h('div', null, h('h1', null, UI.lessonMap.title), h('p', { class: 'muted' }, UI.lessonMap.summary(doneCount, LESSONS.length))),
-    segmentedBar(LESSONS.length, (index) => (isLessonDone(LESSONS[index].id) ? 'is-done' : LESSONS[index] === next ? 'is-current' : ''), UI.lessonMap.summary(doneCount, LESSONS.length)));
+    h('div', null, h('h1', null, UI.lessonMap.title), h('p', { class: 'muted' }, UI.lessonMap.summary(doneCount, allLessons.length))),
+    segmentedBar(allLessons.length, (index) => (isLessonDone(allLessons[index].id) ? 'is-done' : allLessons[index].id === next?.id ? 'is-current' : ''), UI.lessonMap.summary(doneCount, allLessons.length)));
 
   const resume = h('section', { class: 'map__resume' },
     h('div', null,

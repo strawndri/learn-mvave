@@ -38,5 +38,6 @@ export function startRouter({ routes, fallback, container }) {
   }
 
   window.addEventListener('hashchange', render);
+  events.on('device:change', render); // lessons and texts depend on the keyboard picked in the header
   render();
 }

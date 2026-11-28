@@ -12,7 +12,17 @@ export default {
   <li><b>Sintetizador interno</b> do SMK-37 Pro: ligue um fone, se o seu modelo tiver saída de áudio;</li>
   <li><b>Apps de aprender</b>: Synthesia, Flowkey, Simply Piano;</li>
   <li><b>Programas de música</b>: GarageBand no Mac, Reaper, LMMS e Ardour.</li>
+</ul>`,
+      variants: {
+        smk25: {
+          body: `<p>O SMK-25 não tem som próprio: o som sai do computador ou do celular.</p>
+<ul>
+  <li><b>Este site</b>: abre e toca;</li>
+  <li><b>Apps de aprender</b>: Synthesia, Flowkey, Simply Piano;</li>
+  <li><b>Programas de música</b>: GarageBand no Mac, Reaper, LMMS e Ardour.</li>
 </ul>`
+        }
+      }
     },
     {
       title: 'Linux',

@@ -1,13 +1,18 @@
 import { playSequence } from '../audio/sequencer.js';
 import { UI } from '../content/pt-BR/ui.js';
 import { INTERVALS, findInterval } from '../theory/intervals.js';
+import { getDevice } from '../state/settings.js';
 import { midiNoteName } from '../theory/notes.js';
 import { button, createPlayer, labeled, optionSelect } from '../ui/components.js';
 import { h } from '../utils/dom.js';
 
 const LOWEST_START_MIDI = 55; // the lower note is placed between G3 and F#4
 
-const lowerNoteFor = (pitchClass) => LOWEST_START_MIDI + ((pitchClass - (LOWEST_START_MIDI % 12) + 12) % 12);
+/** The lower note; on a short keyboard it starts lower, so an octave above it still has a key. */
+function lowerNoteFor(pitchClass) {
+  const start = Math.min(LOWEST_START_MIDI, getDevice().keys.last - 23);
+  return start + ((pitchClass - (start % 12) + 12) % 12);
+}
 
 /** Choose a starting note and an interval: see both keys and hear them apart or together. */
 export function mountIntervalExplorer(container, { instrument, scope }) {

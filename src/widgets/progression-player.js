@@ -1,8 +1,10 @@
 import { playSequence } from '../audio/sequencer.js';
 import { PROGRESSIONS } from '../content/pt-BR/progressions.js';
 import { UI } from '../content/pt-BR/ui.js';
+import { getDevice } from '../state/settings.js';
 import { ROOT_NOTES } from '../theory/notes.js';
 import { buildProgression } from '../theory/progressions.js';
+import { fitToKeys } from '../ui/instrument/geometry.js';
 import { button, labeled, optionSelect, rootSelect } from '../ui/components.js';
 import { h } from '../utils/dom.js';
 
@@ -23,7 +25,8 @@ export function mountProgressionPlayer(container, { instrument, scope }) {
   const playButton = button(UI.widgets.progressions.play, { primary: true, onClick: toggle });
   const bpmOutput = h('b', null, String(bpm));
 
-  const chords = () => buildProgression(ROOT_NOTES[keyIndex], progression.chords);
+  const chords = () => buildProgression(ROOT_NOTES[keyIndex], progression.chords)
+    .map((chord) => ({ ...chord, midis: fitToKeys(chord.midis, getDevice()) }));
 
   function drawCards() {
     cards.replaceChildren(...chords().map((chord) => h('div', { class: 'chord-card' }, h('b', null, chord.name), h('small', null, chord.roman))));

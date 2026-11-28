@@ -7,14 +7,13 @@ import { h, setCssVars } from '../../utils/dom.js';
 import { events } from '../../utils/events.js';
 import { createScope } from '../../utils/scope.js';
 import { attachDrag } from './drag.js';
-import {
-  BUTTONS, DEVICE_HEIGHT, DEVICE_WIDTH, FADERS, KEYBED, KNOBS, PADS, SCREEN, SCREEN_BUTTONS,
-  TRANSPORT_SYMBOLS, TRANSPORT_TOP, WHEELS, layoutKeys,
-} from './geometry.js';
+import { layoutKeys } from './geometry.js';
+import { getDevice } from '../../state/settings.js';
 
 /**
- * The SMK-37 drawn in HTML. Keys and pads play sound; wheels, knobs and faders
- * can be dragged. Lessons use it to light up a part of the keyboard.
+ * The SMK-37 or the SMK-25 drawn in HTML (the player picks in the header; see `state/settings.js`). Keys and pads play sound; wheels, knobs and faders
+ * can be dragged. Lessons use it to light up a part of the keyboard. When the model changes,
+ * the drawing is rebuilt and every highlight is put back.
  *
  * Groups (used by `setFocus`): 'wheels' | 'screen' | 'knobs' | 'pads' | 'faders' | 'buttons' | 'keys'.
  * Key states (used by `markKeys`): 'target' (green), 'hint' (pale pink), 'root' (yellow), 'ok', 'wrong'.
@@ -34,197 +33,25 @@ function place(element, { left, top, width, height }) {
 const groupLabel = (group, left, top) =>
   h('span', { class: 'smk37__label', style: `left:${left}px;top:${top}px` }, UI.instrument.groups[group]);
 
-export function createInstrument(container) {
-  const scope = createScope();
+const ALL_STATES = ['target', 'hint', 'root', 'ok', 'wrong'];
+
+/** options.device: draw this model and ignore the header choice; options.minScale: smallest zoom. */
+export function createInstrument(container, { device: fixedDevice = null, minScale = MIN_SCALE } = {}) {
+  const lifetime = createScope(); // lives as long as the instrument
+  let buildScope = null; // lives as long as the current model's drawing
+  let device = fixedDevice ?? getDevice();
   const keyElements = new Map();
   const padElements = [];
   let keyLabelMode = 'names';
+
+  // What the lessons asked for, so a model change can put it back.
+  const marks = { keys: new Map(), pitchClasses: null, fingers: null, pads: [], focus: '' };
 
   const body = h('div', { class: 'smk37__body' });
   const scaler = h('div', { class: 'smk37__scaler' }, body);
   const element = h('div', { class: 'smk37', 'data-focus': '' }, scaler);
   container.replaceChildren(element);
 
-  // ----- wheels (the pitch wheel springs back, the modulation wheel stays where it is)
-  body.append(groupLabel('wheels', 24, 30));
-  WHEELS.forEach((wheel, index) => {
-    const notch = h('i', { class: 'smk37__notch' });
-    const control = place(h('div', { class: 'smk37__wheel', 'data-group': 'wheels', 'data-wheel': wheel.id }, notch), wheel);
-    body.append(control);
-    const isPitch = wheel.id === 'pitch';
-    let value = 0;
-    const show = (next) => {
-      value = next;
-      notch.style.top = `${50 - (isPitch ? next : next * 2 - 1) * 40}%`;
-    };
-    show(0);
-    attachDrag(control, scope, {
-      pixelsForFullRange: isPitch ? 45 : 90,
-      range: isPitch ? [-1, 1] : [0, 1],
-      value: () => value,
-      onChange(next) {
-        show(next);
-        if (isPitch) synth.setPitchBend(next * 2);
-        else synth.setModulation(next);
-        events.emit('control:change', { group: 'wheels', index, value: next });
-      },
-      onRelease() {
-        if (!isPitch) return;
-        control.classList.add('is-springing');
-        show(0);
-        synth.setPitchBend(0);
-        scope.timeout(() => control.classList.remove('is-springing'), 200);
-      },
-    });
-  });
-  body.append(h('span', { class: 'smk37__logo', style: 'left:25px;top:148px' }, 'M-VAVE'));
-
-  // ----- screen and its buttons (decoration)
-  body.append(groupLabel('screen', SCREEN.left, 10));
-  body.append(place(
-    h('div', { class: 'smk37__screen', 'data-group': 'screen' }, SCREEN.lines.map((line, i) => h('div', { class: i ? '' : 'is-title' }, line))),
-    SCREEN,
-  ));
-  SCREEN_BUTTONS.tops.forEach((top) => {
-    body.append(place(
-      h('div', { class: 'smk37__screen-buttons', 'data-group': 'screen' }, h('span'), h('span')),
-      { left: SCREEN_BUTTONS.left, top, width: SCREEN_BUTTONS.width, height: SCREEN_BUTTONS.height },
-    ));
-  });
-
-  // ----- knobs
-  body.append(groupLabel('knobs', KNOBS.firstCenterX - KNOBS.size / 2, 6));
-  for (let index = 0; index < KNOBS.count; index++) {
-    const knob = place(h('div', { class: 'smk37__knob', 'data-group': 'knobs', 'data-index': index }, h('i')), {
-      left: KNOBS.firstCenterX + index * KNOBS.spacing - KNOBS.size / 2, top: KNOBS.top, width: KNOBS.size, height: KNOBS.size,
-    });
-    let value = 0.5;
-    const show = (next) => {
-      value = next;
-      knob.style.setProperty('--turn', `${-135 + next * 270}deg`);
-    };
-    show(0.5);
-    body.append(knob);
-    attachDrag(knob, scope, {
-      pixelsForFullRange: 120,
-      range: [0, 1],
-      value: () => value,
-      onChange(next) {
-        show(next);
-        events.emit('control:change', { group: 'knobs', index, value: next });
-      },
-    });
-  }
-
-  // ----- pads and transport symbols
-  body.append(groupLabel('pads', PADS.left, 60));
-  for (let row = 0; row < PADS.rows; row++) {
-    for (let column = 0; column < PADS.columns; column++) {
-      const index = row * PADS.columns + column;
-      const pad = place(h('div', { class: `smk37__pad smk37__pad--row${row}`, 'data-group': 'pads', 'data-index': index }), {
-        left: PADS.left + column * PADS.stepX, top: PADS.top + row * PADS.stepY, width: PADS.width, height: PADS.height,
-      });
-      scope.listen(pad, 'pointerdown', (event) => {
-        event.preventDefault();
-        hitPad(index, 100);
-      });
-      padElements.push(pad);
-      body.append(pad);
-    }
-  }
-  TRANSPORT_SYMBOLS.forEach((symbol, column) => {
-    body.append(place(h('span', { class: 'smk37__transport', 'data-group': 'pads' }, symbol), {
-      left: PADS.left + column * PADS.stepX, top: TRANSPORT_TOP, width: PADS.width,
-    }));
-  });
-  scope.on('pad:hit', ({ index }) => {
-    const pad = padElements[index];
-    if (!pad) return;
-    pad.classList.add('is-down');
-    scope.timeout(() => pad.classList.remove('is-down'), 160);
-  });
-
-  // ----- faders and the extra buttons
-  body.append(groupLabel('faders', FADERS.firstCenterX - FADERS.capWidth / 2, 10));
-  for (let index = 0; index < FADERS.count; index++) {
-    const centerX = FADERS.firstCenterX + index * FADERS.spacing;
-    body.append(place(h('div', { class: 'smk37__slot', 'data-group': 'faders' }), {
-      left: centerX - 2, top: FADERS.slotTop, width: 4, height: FADERS.slotHeight,
-    }));
-    const travel = FADERS.slotHeight - FADERS.capHeight;
-    const cap = place(h('div', { class: 'smk37__cap', 'data-group': 'faders', 'data-index': index }), {
-      left: centerX - FADERS.capWidth / 2, top: FADERS.slotTop, width: FADERS.capWidth, height: FADERS.capHeight,
-    });
-    let value = FADERS.startValues[index];
-    const show = (next) => {
-      value = next;
-      cap.style.top = px(FADERS.slotTop + (1 - next) * travel);
-    };
-    show(value);
-    body.append(cap);
-    attachDrag(cap, scope, {
-      pixelsForFullRange: travel,
-      range: [0, 1],
-      value: () => value,
-      onChange(next) {
-        show(next);
-        events.emit('control:change', { group: 'faders', index, value: next });
-      },
-    });
-  }
-  for (let row = 0; row < BUTTONS.rows; row++) {
-    for (let column = 0; column < BUTTONS.columns; column++) {
-      body.append(place(h('div', { class: 'smk37__button', 'data-group': 'buttons' }), {
-        left: BUTTONS.left + column * BUTTONS.stepX, top: BUTTONS.top + row * BUTTONS.stepY, width: BUTTONS.width, height: BUTTONS.height,
-      }));
-    }
-  }
-
-  // ----- the 37 keys
-  body.append(groupLabel('keys', KEYBED.left, 192));
-  const keybed = h('div', { class: 'smk37__keybed', 'data-group': 'keys' });
-  keybed.style.top = px(KEYBED.top);
-  for (const key of layoutKeys()) {
-    const keyElement = h('div', { class: `smk37__key ${key.black ? 'is-black' : 'is-white'}`, 'data-midi': key.midi },
-      h('span', { class: 'smk37__key-label' }), h('i', { class: 'smk37__badge' }));
-    keyElement.style.left = px(key.left);
-    keyElement.style.width = px(key.width);
-    keyElement.style.height = px(key.height);
-    keyElements.set(key.midi, keyElement);
-    keybed.append(keyElement);
-  }
-  body.append(keybed);
-
-  // Pointer playing: pressing lower on a key plays louder; sliding across keys plays a glissando.
-  const pointerNotes = new Map(); // pointerId -> midi
-  const pressWithPointer = (pointerId, midi, event) => {
-    if (pointerNotes.get(pointerId) === midi) return;
-    releaseWithPointer(pointerId);
-    pointerNotes.set(pointerId, midi);
-    const rect = keyElements.get(midi).getBoundingClientRect();
-    const depth = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
-    pressNote(midi, Math.round(50 + 70 * depth), 'screen');
-  };
-  const releaseWithPointer = (pointerId) => {
-    if (!pointerNotes.has(pointerId)) return;
-    releaseNote(pointerNotes.get(pointerId));
-    pointerNotes.delete(pointerId);
-  };
-  scope.listen(keybed, 'pointerdown', (event) => {
-    const key = event.target.closest('.smk37__key');
-    if (!key) return;
-    event.preventDefault();
-    pressWithPointer(event.pointerId, Number(key.dataset.midi), event);
-  });
-  scope.listen(keybed, 'pointerover', (event) => {
-    const key = event.target.closest('.smk37__key');
-    if (key && pointerNotes.has(event.pointerId)) pressWithPointer(event.pointerId, Number(key.dataset.midi), event);
-  });
-  scope.listen(window, 'pointerup', (event) => releaseWithPointer(event.pointerId));
-  scope.listen(window, 'pointercancel', (event) => releaseWithPointer(event.pointerId));
-  scope.add(() => pointerNotes.forEach((midi) => releaseNote(midi)));
-
-  scope.on('note:lit', ({ midi, on }) => keyElements.get(midi)?.classList.toggle('is-down', on));
 
   // ----- key labels
   function keyLabel(midi) {
@@ -242,36 +69,241 @@ export function createInstrument(container) {
       keyElement.classList.toggle('is-middle-c', midi === 60);
     });
   }
-  refreshKeyLabels();
-  scope.on('settings:change', refreshKeyLabels);
-  scope.on('computer-keyboard:octave', refreshKeyLabels);
+  lifetime.on('settings:change', refreshKeyLabels);
+  lifetime.on('computer-keyboard:octave', refreshKeyLabels);
 
   // ----- keep the drawing sized to its container
   function fitToContainer() {
-    const available = container.clientWidth || DEVICE_WIDTH;
-    const scale = Math.max(MIN_SCALE, Math.min(1, available / DEVICE_WIDTH));
-    setCssVars(scaler, { '--scale': scale, '--device-width': px(DEVICE_WIDTH), '--device-height': px(DEVICE_HEIGHT) });
-    scaler.style.width = px(DEVICE_WIDTH * scale);
-    scaler.style.height = px(DEVICE_HEIGHT * scale);
+    const available = container.clientWidth || device.width;
+    const scale = Math.max(minScale, Math.min(1, available / device.width));
+    setCssVars(scaler, { '--scale': scale, '--device-width': px(device.width), '--device-height': px(device.height) });
+    scaler.style.width = px(device.width * scale);
+    scaler.style.height = px(device.height * scale);
   }
-  fitToContainer();
   if (typeof ResizeObserver !== 'undefined') {
     const observer = new ResizeObserver(fitToContainer);
     observer.observe(container);
-    scope.add(() => observer.disconnect());
+    lifetime.add(() => observer.disconnect());
   }
 
+  function build() {
+    buildScope?.dispose();
+    const scope = createScope();
+    buildScope = scope;
+    body.replaceChildren();
+    keyElements.clear();
+    padElements.length = 0;
+    fitToContainer();
+
+    // ----- wheels (the pitch wheel springs back, the modulation wheel stays where it is)
+    body.append(groupLabel('wheels', 24, device.labelTops.wheels));
+    device.wheels.forEach((wheel, index) => {
+      const notch = h('i', { class: 'smk37__notch' });
+      const control = place(h('div', { class: 'smk37__wheel', 'data-group': 'wheels', 'data-wheel': wheel.id }, notch), wheel);
+      body.append(control);
+      const isPitch = wheel.id === 'pitch';
+      let value = 0;
+      const show = (next) => {
+        value = next;
+        notch.style.top = `${50 - (isPitch ? next : next * 2 - 1) * 40}%`;
+      };
+      show(0);
+      attachDrag(control, scope, {
+        pixelsForFullRange: isPitch ? 45 : 90,
+        range: isPitch ? [-1, 1] : [0, 1],
+        value: () => value,
+        onChange(next) {
+          show(next);
+          if (isPitch) synth.setPitchBend(next * 2);
+          else synth.setModulation(next);
+          events.emit('control:change', { group: 'wheels', index, value: next });
+        },
+        onRelease() {
+          if (!isPitch) return;
+          control.classList.add('is-springing');
+          show(0);
+          synth.setPitchBend(0);
+          scope.timeout(() => control.classList.remove('is-springing'), 200);
+        },
+      });
+    });
+    body.append(h('span', { class: 'smk37__logo', style: `left:${device.logo.left}px;top:${device.logo.top}px` }, 'M-VAVE'));
+
+    // ----- screen and its buttons (decoration)
+    body.append(groupLabel('screen', device.screen.left, device.labelTops.screen));
+    body.append(place(
+      h('div', { class: 'smk37__screen', 'data-group': 'screen' }, device.screen.lines.map((line, i) => h('div', { class: i ? '' : 'is-title' }, line))),
+      device.screen,
+    ));
+    device.screenButtons.tops.forEach((top) => {
+      body.append(place(
+        h('div', { class: 'smk37__screen-buttons', 'data-group': 'screen' }, h('span'), h('span')),
+        { left: device.screenButtons.left, top, width: device.screenButtons.width, height: device.screenButtons.height },
+      ));
+    });
+
+    // ----- knobs
+    const knobs = device.knobs;
+    body.append(groupLabel('knobs', knobs.firstCenterX - knobs.size / 2, device.labelTops.knobs));
+    for (let index = 0; index < knobs.count; index++) {
+      const knobRow = Math.floor(index / knobs.columns);
+      const knobColumn = index % knobs.columns;
+      const knob = place(h('div', { class: 'smk37__knob', 'data-group': 'knobs', 'data-index': index }, h('i')), {
+        left: knobs.firstCenterX + knobColumn * knobs.spacing - knobs.size / 2, top: knobs.top + knobRow * knobs.rowSpacing, width: knobs.size, height: knobs.size,
+      });
+      let value = 0.5;
+      const show = (next) => {
+        value = next;
+        knob.style.setProperty('--turn', `${-135 + next * 270}deg`);
+      };
+      show(0.5);
+      body.append(knob);
+      attachDrag(knob, scope, {
+        pixelsForFullRange: 120,
+        range: [0, 1],
+        value: () => value,
+        onChange(next) {
+          show(next);
+          events.emit('control:change', { group: 'knobs', index, value: next });
+        },
+      });
+    }
+
+    // ----- pads and transport symbols
+    const { pads, transport } = device;
+    body.append(groupLabel('pads', pads.left, device.labelTops.pads));
+    for (let row = 0; row < pads.rows; row++) {
+      for (let column = 0; column < pads.columns; column++) {
+        const index = row * pads.columns + column;
+        const pad = place(h('div', { class: `smk37__pad smk37__pad--row${row}`, 'data-group': 'pads', 'data-index': index }), {
+          left: pads.left + column * pads.stepX, top: pads.top + row * pads.stepY, width: pads.width, height: pads.height,
+        });
+        scope.listen(pad, 'pointerdown', (event) => {
+          event.preventDefault();
+          hitPad(index, 100);
+        });
+        padElements.push(pad);
+        body.append(pad);
+      }
+    }
+    transport.symbols.forEach((symbol, column) => {
+      body.append(place(h('span', { class: 'smk37__transport', 'data-group': 'pads' }, symbol), {
+        left: pads.left + column * pads.stepX, top: transport.top, width: pads.width,
+      }));
+    });
+    scope.on('pad:hit', ({ index }) => {
+      const pad = padElements[index];
+      if (!pad) return;
+      pad.classList.add('is-down');
+      scope.timeout(() => pad.classList.remove('is-down'), 160);
+    });
+
+    // ----- faders and the extra buttons
+    const faders = device.faders;
+    if (faders) body.append(groupLabel('faders', faders.firstCenterX - faders.capWidth / 2, device.labelTops.faders));
+    for (let index = 0; index < (faders?.count ?? 0); index++) {
+      const centerX = faders.firstCenterX + index * faders.spacing;
+      body.append(place(h('div', { class: 'smk37__slot', 'data-group': 'faders' }), {
+        left: centerX - 2, top: faders.slotTop, width: 4, height: faders.slotHeight,
+      }));
+      const travel = faders.slotHeight - faders.capHeight;
+      const cap = place(h('div', { class: 'smk37__cap', 'data-group': 'faders', 'data-index': index }), {
+        left: centerX - faders.capWidth / 2, top: faders.slotTop, width: faders.capWidth, height: faders.capHeight,
+      });
+      let value = faders.startValues[index];
+      const show = (next) => {
+        value = next;
+        cap.style.top = px(faders.slotTop + (1 - next) * travel);
+      };
+      show(value);
+      body.append(cap);
+      attachDrag(cap, scope, {
+        pixelsForFullRange: travel,
+        range: [0, 1],
+        value: () => value,
+        onChange(next) {
+          show(next);
+          events.emit('control:change', { group: 'faders', index, value: next });
+        },
+      });
+    }
+    const { buttons } = device;
+    for (let row = 0; row < buttons.rows; row++) {
+      for (let column = 0; column < buttons.columns; column++) {
+        const label = buttons.labels?.[row * buttons.columns + column];
+        if (label === null) continue;
+        body.append(place(h('div', { class: 'smk37__button', 'data-group': 'buttons' }, label ?? ''), {
+          left: buttons.left + column * buttons.stepX, top: buttons.top + row * buttons.stepY, width: buttons.width, height: buttons.height,
+        }));
+      }
+    }
+
+    // ----- the keys
+    const { keybed: keybedSpec } = device;
+    body.append(groupLabel('keys', keybedSpec.left, device.labelTops.keys));
+    const keybed = h('div', { class: 'smk37__keybed', 'data-group': 'keys' });
+    keybed.style.top = px(keybedSpec.top);
+    for (const key of layoutKeys(device)) {
+      const keyElement = h('div', { class: `smk37__key ${key.black ? 'is-black' : 'is-white'}`, 'data-midi': key.midi },
+        h('span', { class: 'smk37__key-label' }), h('i', { class: 'smk37__badge' }));
+      keyElement.style.left = px(key.left);
+      keyElement.style.width = px(key.width);
+      keyElement.style.height = px(key.height);
+      keyElements.set(key.midi, keyElement);
+      keybed.append(keyElement);
+    }
+    body.append(keybed);
+
+    // Pointer playing: pressing lower on a key plays louder; sliding across keys plays a glissando.
+    const pointerNotes = new Map(); // pointerId -> midi
+    const pressWithPointer = (pointerId, midi, event) => {
+      if (pointerNotes.get(pointerId) === midi) return;
+      releaseWithPointer(pointerId);
+      pointerNotes.set(pointerId, midi);
+      const rect = keyElements.get(midi).getBoundingClientRect();
+      const depth = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
+      pressNote(midi, Math.round(50 + 70 * depth), 'screen');
+    };
+    const releaseWithPointer = (pointerId) => {
+      if (!pointerNotes.has(pointerId)) return;
+      releaseNote(pointerNotes.get(pointerId));
+      pointerNotes.delete(pointerId);
+    };
+    scope.listen(keybed, 'pointerdown', (event) => {
+      const key = event.target.closest('.smk37__key');
+      if (!key) return;
+      event.preventDefault();
+      pressWithPointer(event.pointerId, Number(key.dataset.midi), event);
+    });
+    scope.listen(keybed, 'pointerover', (event) => {
+      const key = event.target.closest('.smk37__key');
+      if (key && pointerNotes.has(event.pointerId)) pressWithPointer(event.pointerId, Number(key.dataset.midi), event);
+    });
+    scope.listen(window, 'pointerup', (event) => releaseWithPointer(event.pointerId));
+    scope.listen(window, 'pointercancel', (event) => releaseWithPointer(event.pointerId));
+    scope.add(() => pointerNotes.forEach((midi) => releaseNote(midi)));
+
+    scope.on('note:lit', ({ midi, on }) => keyElements.get(midi)?.classList.toggle('is-down', on));
+
+    // ----- put back what the lessons asked for
+    api.refreshKeyLabels();
+    marks.keys.forEach((midis, state) => api.markKeys(midis, state));
+    if (marks.pitchClasses) api.markPitchClasses(marks.pitchClasses.pitchClasses, marks.pitchClasses.root);
+    api.setFingerBadges(marks.fingers);
+    api.markPads(marks.pads);
+    element.dataset.focus = marks.focus;
+  }
   // ----- public API
   const stateClass = (state) => `is-${state}`;
-  const ALL_STATES = ['target', 'hint', 'root', 'ok', 'wrong'];
 
-  return {
+  const api = {
     element,
     hasKey: (midi) => keyElements.has(midi),
 
     /** Dim every group except `group` ('keys', 'pads'...); pass null to show everything. */
     setFocus(group) {
-      element.dataset.focus = group || '';
+      marks.focus = group || '';
+      element.dataset.focus = marks.focus;
     },
 
     /** 'names' | 'all' | 'c' | 'computer' | 'none' */
@@ -282,12 +314,14 @@ export function createInstrument(container) {
 
     /** Give the listed keys a state, replacing that state on every other key. */
     markKeys(midis, state = 'target') {
+      marks.keys.set(state, midis);
       keyElements.forEach((keyElement) => keyElement.classList.remove(stateClass(state)));
       midis.forEach((midi) => keyElements.get(midi)?.classList.add(stateClass(state)));
     },
 
     /** Mark every key whose pitch class is in `pitchClasses` (all octaves); `rootPitchClass` gets the 'root' state. */
     markPitchClasses(pitchClasses, rootPitchClass = null) {
+      marks.pitchClasses = { pitchClasses, root: rootPitchClass };
       keyElements.forEach((keyElement, midi) => {
         const pitchClass = pitchClassOf(midi);
         keyElement.classList.toggle('is-hint', pitchClasses.includes(pitchClass) && pitchClass !== rootPitchClass);
@@ -296,11 +330,14 @@ export function createInstrument(container) {
     },
 
     clearKeyMarks() {
+      marks.keys.clear();
+      marks.pitchClasses = null;
       keyElements.forEach((keyElement) => keyElement.classList.remove(...ALL_STATES.map(stateClass)));
     },
 
     /** Show finger numbers on keys: { midi: finger } (or null to remove them). */
     setFingerBadges(fingers) {
+      marks.fingers = fingers ?? null;
       keyElements.forEach((keyElement, midi) => {
         const finger = fingers?.[midi];
         keyElement.querySelector('.smk37__badge').textContent = finger ?? '';
@@ -318,6 +355,7 @@ export function createInstrument(container) {
 
     /** Mark pads (0..15) as the thing to press. */
     markPads(indexes) {
+      marks.pads = indexes;
       padElements.forEach((pad, index) => pad.classList.toggle('is-target', indexes.includes(index)));
     },
 
@@ -329,6 +367,20 @@ export function createInstrument(container) {
       this.setFingerBadges(null);
     },
 
-    destroy: () => scope.dispose(),
+    refreshKeyLabels,
+
+    destroy() {
+      buildScope?.dispose();
+      lifetime.dispose();
+    },
   };
+
+  if (!fixedDevice) {
+    lifetime.on('device:change', () => {
+      device = getDevice();
+      build();
+    });
+  }
+  build();
+  return api;
 }

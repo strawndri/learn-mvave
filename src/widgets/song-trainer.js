@@ -1,10 +1,19 @@
 import { playSequence } from '../audio/sequencer.js';
 import { SONGS } from '../content/pt-BR/songs.js';
 import { UI } from '../content/pt-BR/ui.js';
+import { getDevice } from '../state/settings.js';
 import { midiNoteName, pitchClassOf } from '../theory/notes.js';
 import { parseSong } from '../theory/songs.js';
+import { fitToKeys } from '../ui/instrument/geometry.js';
 import { button, createPlayer, labeled, optionSelect } from '../ui/components.js';
 import { h } from '../utils/dom.js';
+
+/** The notes of a song, moved by whole octaves when the song goes past the keyboard's keys. */
+function songNotes(song) {
+  const notes = parseSong(song.notes);
+  const fitted = fitToKeys(notes.map((note) => note.midi), getDevice());
+  return notes.map((note, i) => ({ ...note, midi: fitted[i] }));
+}
 
 /**
  * Practice a song note by note: the next key lights up and the song waits for you.
@@ -13,7 +22,7 @@ import { h } from '../utils/dom.js';
 export function mountSongTrainer(container, { instrument, scope }) {
   const player = createPlayer(scope, playSequence);
   let song = SONGS[0];
-  let notes = parseSong(song.notes);
+  let notes = songNotes(song);
   let position = 0;
   let mistakes = 0;
   let practicing = true;
@@ -109,7 +118,7 @@ export function mountSongTrainer(container, { instrument, scope }) {
         label: UI.widgets.songs.song,
         value: song.id,
         options: SONGS.map((item) => [item.id, item.name]),
-        onChange: (id) => { song = SONGS.find((item) => item.id === id); notes = parseSong(song.notes); restart(); },
+        onChange: (id) => { song = SONGS.find((item) => item.id === id); notes = songNotes(song); restart(); },
       })),
       level),
     strip, progressBar,

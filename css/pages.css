@@ -1,4 +1,4 @@
-/* Pages that are not the two-halves layout: the lesson list and the "lesson done" screen. */
+/* Pages that are not the two-halves layout: the home page, the lesson list and the "lesson done" screen. */
 
 .map, .done { max-width: 820px; margin: 0 auto; padding: 8px 24px 64px; }
 .map { margin-bottom: 40px; padding-top: 24px; border-radius: var(--radius-lg); background: rgba(6, 3, 11, 0.62); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
@@ -62,3 +62,20 @@
 .refs__list li { padding: 14px 0; border-bottom: 1px solid var(--line); }
 .refs__list a { font-weight: 600; color: var(--pink-link); overflow-wrap: anywhere; }
 .refs__list p { margin: 4px 0 0; }
+
+/* ---------- home: pick your keyboard ---------- */
+.home { max-width: 1280px; margin: 0 auto 40px; padding: 28px 24px 40px; border-radius: var(--radius-lg); background: rgba(6, 3, 11, 0.62); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.home__head h1 { font-size: clamp(28px, 3.4vw, 40px); }
+.home__head p { max-width: 640px; margin: 8px 0 0; }
+.home__question { margin: 28px 0 14px; font-size: 20px; }
+.home__cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 20px; }
+.home__card { display: flex; flex-direction: column; gap: 14px; padding: 20px; border: 1.5px solid var(--line-strong); border-radius: var(--radius-lg); background: rgba(245, 154, 196, 0.04); }
+.home__card.is-picked { border-color: var(--mint); background: rgba(142, 227, 210, 0.08); }
+.home__card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.home__card-head h2 { margin: 0; font-size: 24px; }
+.home__badge { padding: 2px 10px; border-radius: 999px; background: var(--mint); color: #140a1c; font-size: 12px; font-weight: 700; }
+.home__drawing { min-width: 0; }
+.home__facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 4px 16px; margin: 0; padding-left: 18px; font-size: 14px; }
+.home__card .btn { align-self: flex-start; margin-top: auto; }
+.home__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 24px; }
+.home__actions p { margin: 0; }

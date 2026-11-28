@@ -14,6 +14,7 @@
  *   audio:unavailable ()             the browser has no Web Audio
  *   progress:change ()               lesson progress or energy changed
  *   settings:change ()               notation or another setting changed
+ *   device:change (device)           the player switched between the SMK-37 and the SMK-25
  */
 export function createEmitter() {
   const handlers = new Map();

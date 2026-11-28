@@ -6,6 +6,8 @@ import {
 } from '../state/progress.js';
 import { button, segmentedBar } from '../ui/components.js';
 import { h } from '../utils/dom.js';
+import { getDevice } from '../state/settings.js';
+import { fitToKeys } from '../ui/instrument/geometry.js';
 import { createScope } from '../utils/scope.js';
 import { VISUALS, WIDGETS } from '../widgets/index.js';
 import { createStage } from './stage.js';
@@ -19,12 +21,12 @@ function applyStage(instrument, stage = {}) {
   instrument.reset();
   instrument.setFocus(stage.focus ?? null);
   instrument.setKeyLabels(stage.labels ?? 'names');
-  if (stage.keys) instrument.markKeys(stage.keys, 'target');
+  if (stage.keys) instrument.markKeys(fitToKeys(stage.keys, getDevice()), 'target');
   if (stage.pads) instrument.markPads(stage.pads);
 }
 
 /**
- * The lesson screen: text on the left (one step at a time), the SMK-37 on the right.
+ * The lesson screen: text on the left (one step at a time), the keyboard on the right.
  * Route: #/lesson/<id>/<step number>. Returns a cleanup function.
  */
 export function renderLessonPage(container, [lessonId, stepParam]) {

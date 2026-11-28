@@ -47,6 +47,7 @@
   cursor: pointer;
 }
 .chip:hover { background: rgba(245, 154, 196, 0.12); }
+.chip--link { display: inline-flex; align-items: center; text-decoration: none; }
 .chip.is-connected { border-color: rgba(142, 227, 210, 0.6); background: rgba(142, 227, 210, 0.14); color: var(--mint); }
 
 .notice {

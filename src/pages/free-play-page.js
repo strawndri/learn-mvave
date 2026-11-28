@@ -1,4 +1,5 @@
 import { UI } from '../content/pt-BR/ui.js';
+import { getDevice } from '../state/settings.js';
 import { button } from '../ui/components.js';
 import { h } from '../utils/dom.js';
 import { createScope } from '../utils/scope.js';
@@ -33,7 +34,7 @@ export function renderFreePlayPage(container) {
   container.append(h('div', { class: 'lesson' },
     h('section', { class: 'lesson__text' },
       h('h1', { class: 'lesson__title' }, UI.freePlay.title),
-      h('p', { class: 'lesson__body' }, UI.freePlay.intro),
+      h('p', { class: 'lesson__body' }, UI.freePlay.intro(getDevice().name)),
       h('div', { class: 'free__tabs' }, tabButtons),
       h('div', { class: 'lesson__scroll' }, tool)),
     stageElement));

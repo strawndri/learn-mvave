@@ -1,8 +1,8 @@
-// Lesson: Força, pedal e rodas
+// Lesson: Força, pedal e efeitos
 export default {
   id: 'expression',
   module: 'practice',
-  title: 'Força, pedal e rodas',
+  title: 'Força, pedal e efeitos',
   minutes: 8,
   steps: [
     {
@@ -29,11 +29,23 @@ export default {
 </ul>
 <p class="muted">Se não lembra do som de cada roda, volte à lição "Conheça seu teclado". Agora suba a roda de modulação.</p>`,
       stage: { focus: 'wheels' },
-      task: { type: 'wheel', which: 'mod' }
+      task: { type: 'wheel', which: 'mod' },
+      variants: {
+        smk25: {
+          title: 'Faixas, botões e pads',
+          body: `<ul>
+  <li><b>Pitch</b>: entorta a nota, como o bend da guitarra, e volta ao normal quando você tira o dedo;</li>
+  <li><b>Modulação</b>: faz a nota tremer de leve (vibrato);</li>
+  <li><b>Botões giratórios</b>: mudam um ajuste do programa, como o volume;</li>
+  <li><b>Pads</b>: tocam sons de bateria.</li>
+</ul>
+<p class="muted">Se não lembra do som de cada faixa, volte à lição "Conheça seu teclado". Agora suba a faixa de modulação.</p>`
+        }
+      }
     },
     {
       title: 'Veja o que o teclado envia',
-      body: '<p>Mexa em tudo no SMK-37.</p>',
+      body: '<p>Mexa em tudo no {device}.</p>',
       stage: { focus: 'keys' },
       widget: { name: 'midiMonitor', props: {} }
     }

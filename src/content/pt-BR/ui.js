@@ -7,13 +7,21 @@ const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
 export const UI = {
   brand: 'learn-mvave',
 
-  nav: { label: 'Principal', start: 'início', lessons: 'lições', songs: 'músicas', free: 'prática livre', manual: 'manual', references: 'referências' },
+  nav: { label: 'Principal', home: 'início', lessons: 'lições', songs: 'músicas', free: 'prática livre', manual: 'manual', references: 'referências' },
+
+  /** Words that change with the keyboard picked on the home page ({device}, {keys} and {usb} in lesson text). */
+  devices: {
+    smk37: { device: 'SMK-37', keys: 37, usb: 'USB-C' },
+    smk25: { device: 'SMK-25', keys: 25, usb: 'USB' },
+  },
 
   header: {
     energy: 'energia',
     level: (level) => `nível ${level}`,
     notation: (mode) => `notas: ${mode === 'pt' ? 'Dó Ré Mi' : 'C D E'}`,
     notationHint: 'Trocar entre Dó Ré Mi e C D E',
+    device: (name) => `teclado: ${name}`,
+    deviceHint: 'Trocar de teclado na página inicial',
     volume: 'volume',
   },
 
@@ -35,9 +43,9 @@ export const UI = {
   },
 
   instrument: {
-    title: 'SEU SMK-37',
+    title: (name) => `SEU ${name}`,
     groups: { wheels: 'PITCH · MOD', screen: 'TELA', knobs: 'BOTÕES GIRATÓRIOS', pads: 'PADS', faders: 'FADERS', keys: 'TECLAS' },
-    connected: 'SMK-37 conectado',
+    connected: 'teclado conectado',
     notConnected: 'teclado não conectado',
     lastNote: 'última nota',
     lastPad: 'último pad',
@@ -65,7 +73,36 @@ export const UI = {
       key: 'Toque a tecla verde.',
       pad: 'Aperte o pad verde.',
       control: 'Mexa no controle.',
-      wheel: 'Mexa na roda.',
+      wheel: 'Mexa no pitch ou na modulação.',
+    },
+  },
+
+  home: {
+    title: 'Aprenda a tocar com o seu M-VAVE',
+    intro: 'Primeiro, diga qual é o seu teclado. As lições, as explicações e o desenho mudam para ele.',
+    question: 'Qual é o seu teclado?',
+    pick: (name) => `Este é o meu: ${name}`,
+    picked: 'Seu teclado',
+    start: 'Começar as lições >',
+    resume: 'Continuar as lições >',
+    later: 'Você pode trocar quando quiser, aqui no início.',
+    devices: {
+      smk37: [
+        '37 teclas (3 oitavas)',
+        'Rodas de pitch e modulação',
+        '8 botões giratórios',
+        '16 pads',
+        '4 faders',
+        'Tela e sintetizador interno (Pro)',
+      ],
+      smk25: [
+        '25 teclas (2 oitavas)',
+        'Faixas de toque de pitch e modulação',
+        '8 botões giratórios (16 com KNOB-B)',
+        '8 pads (16 com PAD-B)',
+        'Arpejador (ARP) e escala ou acorde (SC/CH)',
+        'Visor pequeno, sem faders',
+      ],
     },
   },
 
@@ -103,7 +140,7 @@ export const UI = {
 
   freePlay: {
     title: 'Prática livre',
-    intro: 'Toque o que quiser. O teclado responde ao mouse, ao computador e ao seu SMK-37.',
+    intro: (name) => `Toque o que quiser. O teclado responde ao mouse, ao computador e ao seu ${name}.`,
     tabs: { metronome: 'metrônomo', scales: 'escalas', monitor: 'teste do teclado MIDI' },
   },
 
@@ -237,7 +274,7 @@ export const UI = {
       reset: 'Zerar',
       lastNote: (name, number, velocity) => `${name} (nº MIDI ${number}, força ${velocity})`,
       otherEnd: 'Agora toque a outra ponta do teclado.',
-      range: (low, high, keys, matches) => `Faixa vista: ${low} até ${high} = ${keys} teclas${matches ? '. Bate com as 37 teclas do seu teclado.' : '.'}`,
+      range: (low, high, keys, matches) => `Faixa vista: ${low} até ${high} = ${keys} teclas${matches ? `. Bate com as ${keys} teclas do seu teclado.` : '.'}`,
     },
     fingering: {
       right: 'Mão direita',
@@ -247,7 +284,7 @@ export const UI = {
     },
     monitor: {
       strength: 'Força da última tecla (0 a 127)',
-      modulation: 'Roda de modulação',
+      modulation: 'Modulação',
       modulationShort: 'Modulação',
       pitchBend: 'Pitch bend',
       sustainOn: 'Sustain: LIGADO',
@@ -269,7 +306,7 @@ export const UI = {
         channelPressure: (value) => `Pressão de canal (aftertouch) = ${value}`,
         polyPressure: (name, value) => `Pressão da nota ${name} = ${value}`,
         other: (text) => `Mensagem ${text}`,
-        controllerNames: { 1: 'roda de modulação', 7: 'volume', 10: 'pan', 11: 'expressão', 64: 'pedal de sustain', 71: 'ressonância', 74: 'brilho', 91: 'reverb', 93: 'chorus' },
+        controllerNames: { 1: 'modulação', 7: 'volume', 10: 'pan', 11: 'expressão', 64: 'pedal de sustain', 71: 'ressonância', 74: 'brilho', 91: 'reverb', 93: 'chorus' },
       },
     },
     plan: { progress: (done, total) => `${done} de ${total} feitos` },

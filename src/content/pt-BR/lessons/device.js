@@ -13,7 +13,18 @@ export default {
   <li><b>Modulação</b> (a da direita): faz a nota tremer de leve. Esse efeito se chama <b>vibrato</b>.</li>
 </ul>
 <p class="muted">Nos próximos passos você ouve cada efeito e depois testa.</p>`,
-      stage: { focus: 'wheels' }
+      stage: { focus: 'wheels' },
+      variants: {
+        smk25: {
+          title: 'As duas faixas',
+          body: `<p>À esquerda do teclado ficam duas faixas de toque. Você desliza o dedo nelas para mudar o som da nota que está tocando:</p>
+<ul>
+  <li><b>Pitch</b> (a da esquerda): entorta a nota, para cima ou para baixo;</li>
+  <li><b>Modulação</b> (a da direita): faz a nota tremer de leve. Esse efeito se chama <b>vibrato</b>.</li>
+</ul>
+<p class="muted">Nos próximos passos você ouve cada efeito e depois testa.</p>`
+        }
+      }
     },
     {
       title: 'Pitch bend: entortar a nota',
@@ -21,6 +32,13 @@ export default {
 <p>É o mesmo efeito de quando o guitarrista puxa a corda para o lado e a nota sobe. Aqui a roda sobe e desce até 2 teclas (2 semitons).</p>
 <p>Aperte o botão e ouça a mesma nota subir, voltar, descer e voltar.</p>`,
       stage: { focus: 'wheels' },
+      variants: {
+        smk25: {
+          body: `<p>No piano, para ir de uma nota à outra você troca de tecla e a nota <i>pula</i>. O pitch bend faz a nota <i>deslizar</i>, sem pular, passando por todos os sons entre uma tecla e outra.</p>
+<p>É o mesmo efeito de quando o guitarrista puxa a corda para o lado e a nota sobe. Aqui a faixa de pitch sobe e desce até 2 teclas (2 semitons). O meio da faixa é a nota normal.</p>
+<p>Aperte o botão e ouça a mesma nota subir, voltar, descer e voltar.</p>`
+        }
+      },
       widget: { name: 'soundDemo', props: { kind: 'bend' } }
     },
     {
@@ -29,7 +47,14 @@ export default {
 <p class="muted">Dica: toque uma nota longa e suba a roda devagar. Depois tente subir rápido e soltar.</p>`,
       stage: { focus: 'wheels' },
       task: { type: 'wheel', which: 'pitch' },
-      hint: 'Mexa na roda da esquerda enquanto segura uma tecla.'
+      hint: 'Mexa na roda da esquerda enquanto segura uma tecla.',
+      variants: {
+        smk25: {
+          body: `<p>Segure uma tecla e deslize o dedo na faixa da esquerda, para cima e para baixo. Tire o dedo: a nota volta ao normal sozinha.</p>
+<p class="muted">Dica: toque uma nota longa e suba o dedo devagar. Depois tente subir rápido e soltar.</p>`,
+          hint: 'Deslize o dedo na faixa da esquerda enquanto segura uma tecla.'
+        }
+      }
     },
     {
       title: 'Modulação: vibrato',
@@ -44,12 +69,26 @@ export default {
 <p class="muted">Essa roda não volta sozinha. Quando terminar, desça ela até o fim para o vibrato parar.</p>`,
       stage: { focus: 'wheels' },
       task: { type: 'wheel', which: 'mod' },
-      hint: 'Mexa na roda da direita enquanto segura uma tecla.'
+      hint: 'Mexa na roda da direita enquanto segura uma tecla.',
+      variants: {
+        smk25: {
+          body: `<p>Segure uma tecla e deslize o dedo para cima na faixa da direita, aos poucos. Quanto mais alto, mais forte o vibrato.</p>
+<p class="muted">Quando terminar, desça o dedo até o fim da faixa para o vibrato parar.</p>`,
+          hint: 'Deslize o dedo na faixa da direita enquanto segura uma tecla.'
+        }
+      }
     },
     {
       title: 'Tela',
       body: '<p>A tela fica no meio do teclado. Veja no manual do seu modelo o que ela mostra.</p>',
-      stage: { focus: 'screen' }
+      stage: { focus: 'screen' },
+      variants: {
+        smk25: {
+          title: 'Visor',
+          body: `<p>O visor é pequeno, com 3 números. Ele mostra valores como o andamento (BPM) do arpejador.</p>
+<p class="muted">Quando ele pisca sozinho, a bateria está fraca: ligue o cabo para carregar.</p>`
+        }
+      }
     },
     {
       title: 'Botões giratórios',
@@ -57,7 +96,14 @@ export default {
 <p class="muted">Para ver o número que cada botão envia, use o "Teste do teclado MIDI" na prática livre.</p>`,
       stage: { focus: 'knobs' },
       task: { type: 'control', group: 'knobs', index: 0 },
-      hint: 'Gire o primeiro botão.'
+      hint: 'Gire o primeiro botão.',
+      variants: {
+        smk25: {
+          body: `<p>São 8 botões giratórios. Eles não tocam nota: cada um muda uma coisa no programa de som, como o volume ou um efeito. O que cada botão muda depende de como o programa foi configurado.</p>
+<p>O botão <b>KNOB-B</b> troca os 8 botões para um segundo grupo (9 a 16). Assim você tem 16 ajustes com 8 botões.</p>
+<p class="muted">Para ver o número que cada botão envia, use o "Teste do teclado MIDI" na prática livre.</p>`
+        }
+      }
     },
     {
       title: 'Pads',
@@ -65,7 +111,14 @@ export default {
 <p class="muted">Quanto mais forte você bate, mais alto o som, como nas teclas.</p>`,
       stage: { focus: 'pads', pads: [0] },
       task: { type: 'pad', index: 0 },
-      hint: 'Aperte o primeiro pad.'
+      hint: 'Aperte o primeiro pad.',
+      variants: {
+        smk25: {
+          body: `<p>Os 8 pads são quadrados que você aperta com a ponta dos dedos. Cada pad toca um som de bateria: bumbo, caixa, prato.</p>
+<p>O botão <b>PAD-B</b> troca para um segundo grupo de pads (9 a 16).</p>
+<p class="muted">Quanto mais forte você bate, mais alto o som, como nas teclas.</p>`
+        }
+      }
     },
     {
       title: 'Faders',
@@ -73,13 +126,37 @@ export default {
 <p class="muted">Veja no manual do seu modelo o que cada um controla.</p>`,
       stage: { focus: 'faders' },
       task: { type: 'control', group: 'faders', index: 0 },
-      hint: 'Deslize o primeiro fader.'
+      hint: 'Deslize o primeiro fader.',
+      variants: {
+        smk25: {
+          title: 'ARP e SC/CH',
+          body: `<p>O SMK-25 não tem faders. No lugar, ele tem dois botões que ajudam a tocar:</p>
+<ul>
+  <li><b>ARP</b> (arpejador): você segura um acorde e o teclado toca as notas uma de cada vez, no andamento escolhido;</li>
+  <li><b>SC/CH</b> (escala e acorde): no modo escala, toda tecla cai dentro da escala escolhida; no modo acorde, cada tecla toca um acorde inteiro.</li>
+</ul>
+<p class="muted">Para mudar os ajustes, segure ARP ou SC/CH e aperte a tecla marcada no painel. O manual explica cada uma.</p>`,
+          stage: { focus: 'buttons' },
+          task: null,
+          hint: null
+        }
+      }
     },
     {
       title: 'Botões',
-      body: `<p>Os botões de oitava deixam o teclado mais grave ou mais agudo. Uma oitava são 12 teclas: a nota é a mesma, só que mais grave ou mais aguda. Use isso quando a música pedir notas além das 37 teclas.</p>
+      body: `<p>Os botões de oitava deixam o teclado mais grave ou mais agudo. Uma oitava são 12 teclas: a nota é a mesma, só que mais grave ou mais aguda. Use isso quando a música pedir notas além das {keys} teclas.</p>
 <p>A entrada USB-C dá energia e conecta o teclado ao computador.</p>`,
-      stage: { focus: 'buttons' }
+      stage: { focus: 'buttons' },
+      variants: {
+        smk25: {
+          body: `<p><b>OCT-</b> e <b>OCT+</b> deixam o teclado mais grave ou mais agudo. Uma oitava são 12 teclas: a nota é a mesma, só que mais grave ou mais aguda. Use isso quando a música pedir notas além das 25 teclas. Aperte os dois juntos para voltar ao normal.</p>
+<ul>
+  <li><b>PLAY</b>, <b>STOP</b> e <b>REC</b> tocam, param e gravam no programa de música;</li>
+  <li><b>BT</b> liga o Bluetooth: segure até a luz piscar.</li>
+</ul>
+<p>A entrada USB atrás dá energia e conecta o teclado ao computador.</p>`
+        }
+      }
     },
     {
       title: 'Teclas',

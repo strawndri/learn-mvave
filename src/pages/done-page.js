@@ -1,4 +1,4 @@
-import { LESSONS, findLesson, lessonNumber, nextLesson } from '../app/catalog.js';
+import { findLesson, getLessons, lessonNumber, nextLesson } from '../app/catalog.js';
 import { navigate } from '../app/router.js';
 import { UI } from '../content/pt-BR/ui.js';
 import {
@@ -14,7 +14,8 @@ export function renderDonePage(container, [lessonId]) {
     return;
   }
   const next = nextLesson(lesson);
-  const doneCount = LESSONS.filter((item) => isLessonDone(item.id)).length;
+  const allLessons = getLessons();
+  const doneCount = allLessons.filter((item) => isLessonDone(item.id)).length;
 
   const note = h('textarea', {
     id: 'lesson-note', rows: 3, placeholder: UI.doneScreen.notePlaceholder,
@@ -28,7 +29,7 @@ export function renderDonePage(container, [lessonId]) {
     h('p', { class: 'done__label' }, `✓ ${UI.doneScreen.label(lessonNumber(lesson))}`),
     h('h1', null, lesson.title),
     h('div', { class: 'done__stats' },
-      stat(`${doneCount} / ${LESSONS.length}`, UI.doneScreen.lessonsDone),
+      stat(`${doneCount} / ${allLessons.length}`, UI.doneScreen.lessonsDone),
       stat(`✦ ${getEnergy()}`, UI.doneScreen.energy),
       stat(String(getLevel()), UI.doneScreen.level)),
     h('div', { class: 'done__next' },

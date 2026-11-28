@@ -2,7 +2,9 @@ import { playSequence } from '../audio/sequencer.js';
 import { CHORD_TEXT } from '../content/pt-BR/music-terms.js';
 import { UI } from '../content/pt-BR/ui.js';
 import { CHORDS, chordMidis, chordName, chordNotes } from '../theory/chords.js';
+import { getDevice } from '../state/settings.js';
 import { ROOT_NOTES } from '../theory/notes.js';
+import { fitToKeys } from '../ui/instrument/geometry.js';
 import { button, createPlayer, labeled, noteChip, optionSelect, rootSelect } from '../ui/components.js';
 import { h } from '../utils/dom.js';
 
@@ -30,7 +32,7 @@ export function mountChordExplorer(container, { instrument, scope }) {
   }
 
   function currentMidis() {
-    return chordMidis(ROOT_NOTES[rootIndex], chordId, inversion);
+    return fitToKeys(chordMidis(ROOT_NOTES[rootIndex], chordId, inversion), getDevice());
   }
 
   function update() {

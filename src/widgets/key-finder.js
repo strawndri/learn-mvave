@@ -1,9 +1,9 @@
 import { UI } from '../content/pt-BR/ui.js';
+import { getDevice } from '../state/settings.js';
 import { midiNoteName } from '../theory/notes.js';
 import { button } from '../ui/components.js';
+import { keyCount } from '../ui/instrument/geometry.js';
 import { h } from '../utils/dom.js';
-
-const KEYS_ON_SMK37 = 37;
 
 /** Shows the lowest and highest keys the player has pressed, to find where the real keyboard starts. */
 export function mountKeyFinder(container, { scope }) {
@@ -25,7 +25,7 @@ export function mountKeyFinder(container, { scope }) {
     const keys = highest - lowest + 1;
     range.textContent = lowest === highest
       ? UI.widgets.keyFinder.otherEnd
-      : UI.widgets.keyFinder.range(midiNoteName(lowest), midiNoteName(highest), keys, keys === KEYS_ON_SMK37);
+      : UI.widgets.keyFinder.range(midiNoteName(lowest), midiNoteName(highest), keys, keys === keyCount(getDevice()));
   });
 
   container.append(h('div', { class: 'widget' }, last, range, button(UI.widgets.keyFinder.reset, { onClick: reset })));

@@ -24,7 +24,7 @@ export default {
       title: 'Depois',
       body: `<ul>
   <li>Procure partituras de "piano fácil";</li>
-  <li>Synthesia e Flowkey funcionam com o SMK-37;</li>
+  <li>Synthesia e Flowkey funcionam com o {device};</li>
   <li>O MuseScore tem partituras grátis.</li>
 </ul>`
     }
