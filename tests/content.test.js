@@ -51,6 +51,8 @@ test('variants only use known keyboards and fields, and keep the number of steps
     }
     for (const device of DEVICE_IDS) {
       const resolved = lessonsFor(device).find((item) => item.id === lesson.id);
+      if (lesson.devices) assert.equal(Boolean(resolved), lesson.devices.includes(device), `${device}: ${lesson.id} shown on the wrong keyboard`);
+      if (!resolved) continue;
       assert.equal(resolved.steps.length, lesson.steps.length, `${device}: ${lesson.id} changed its number of steps`);
     }
   }

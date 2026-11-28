@@ -10,6 +10,7 @@ import { isLessonDone } from '../state/progress.js';
  * default ones on that keyboard (a field set to null is removed, for example a task the model
  * cannot do). Every variant keeps the same number of steps, so saved progress still matches.
  * Text can use {device}, {keys} and {usb}; they are filled from the `devices` words in ui.js.
+ * A lesson with `devices: ['smk37']` only shows on those keyboards (for a feature the other one lacks).
  */
 
 export { MODULES };
@@ -33,7 +34,7 @@ function applyVariant(item, deviceId, terms) {
 /** The lesson list as seen on one keyboard ('smk37' | 'smk25'). */
 export function lessonsFor(deviceId) {
   const terms = UI.devices[deviceId];
-  return SOURCE_LESSONS.map((lesson) => {
+  return SOURCE_LESSONS.filter((lesson) => !lesson.devices || lesson.devices.includes(deviceId)).map((lesson) => {
     const resolved = applyVariant(lesson, deviceId, terms);
     resolved.steps = lesson.steps.map((step) => applyVariant(step, deviceId, terms));
     return resolved;
