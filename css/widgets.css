@@ -91,3 +91,21 @@
 .note-values { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.6rem 0; }
 .note-values__item { display: flex; flex-direction: column; align-items: center; min-width: 6.4rem; padding: 0.4rem 0.7rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-soft); text-align: center; }
 .note-values__item small { color: var(--muted); }
+
+/* ---- mode panels (arpeggiator, note repeat, scale, chord, keyboard settings) ---- */
+.mp h3 { margin: 0 0 0.3rem; }
+.mp h4 { margin: 1.1rem 0 0.3rem; color: var(--pink-soft); }
+.mp-hint { margin: 0.4rem 0; color: var(--mint); font-size: 0.92em; }
+.mp-device { margin: 0.4rem 0; padding: 0.4rem 0.7rem; border-left: 3px solid var(--line); }
+.mp-control { margin: 0.7rem 0; }
+.mp-control__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.mp-control__label { font-weight: 600; }
+.mp-control__help { margin: 0.2rem 0 0; }
+.mp-mode-help { margin: 0.2rem 0 0.6rem; color: var(--pink-soft); }
+.mp-range, .mp-inline { display: inline-flex; align-items: center; gap: 0.6rem; }
+.mp-range input { width: min(220px, 45vw); }
+.mp-range__value { min-width: 5.5rem; font-variant-numeric: tabular-nums; color: var(--muted); }
+.mp-last { margin: 0.3rem 0; min-height: 1.4em; }
+.mp-list { margin: 0.3rem 0; padding-left: 1.2rem; }
+.mp-info dt { margin-top: 0.6rem; font-weight: 600; color: var(--pink-soft); }
+.mp-info dd { margin: 0; }
