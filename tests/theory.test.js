@@ -64,5 +64,5 @@ test('scaleMidis ends one octave above the root', () => {
 
 test('there is an interval for every distance up to the octave', () => {
   assert.equal(INTERVALS.length, 13);
-  assert.equal(INTERVALS[7].short, '5J');
+  assert.equal(INTERVALS[7].short, 'P5');
 });
