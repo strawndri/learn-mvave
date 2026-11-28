@@ -109,3 +109,29 @@
 .mp-list { margin: 0.3rem 0; padding-left: 1.2rem; }
 .mp-info dt { margin-top: 0.6rem; font-weight: 600; color: var(--pink-soft); }
 .mp-info dd { margin: 0; }
+
+/* ===== sequencer widget ===== */
+.sequencer__hint, .sequencer__message { min-height: 1.3rem; font-size: 0.9rem; color: var(--muted); }
+.sequencer__message { color: var(--mint); }
+.sequencer__grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0.4rem; margin: 0.6rem 0; }
+.sequencer__step { min-height: 52px; padding: 0.2rem; border: 1.5px solid var(--line); border-radius: 10px; background: rgba(12, 6, 18, 0.6); color: var(--text); font-size: 0.75rem; cursor: pointer; }
+.sequencer__step.is-beat { border-color: rgba(245, 154, 196, 0.45); }
+.sequencer__step.is-held { background: rgba(142, 227, 210, 0.14); }
+.sequencer__step.is-on { border-color: var(--pink); background: var(--pink); color: var(--ink); font-weight: 600; }
+.sequencer__step.is-selected { outline: 2px solid var(--mint); outline-offset: 2px; }
+.sequencer__step.is-playhead { box-shadow: 0 0 0 3px var(--mint); }
+.sequencer__tracks { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0.4rem; margin: 0.6rem 0; }
+.sequencer__track { display: flex; flex-direction: column; align-items: center; padding: 0.3rem; border: 1.5px solid var(--line); border-radius: 10px; background: rgba(12, 6, 18, 0.6); color: var(--text); cursor: pointer; }
+.sequencer__track small { font-size: 0.7rem; color: var(--muted); }
+.sequencer__track.has-steps { border-color: rgba(245, 154, 196, 0.5); }
+.sequencer__track.is-selected { border-color: var(--mint); background: rgba(142, 227, 210, 0.16); }
+.sequencer__notes { margin: 0.6rem 0; }
+.sequencer__notes-title { margin-bottom: 0.3rem; font-weight: 600; }
+.sequencer__note { margin-right: 0.8rem; }
+.sequencer__note input { width: 4rem; }
+.sequencer__live-bar { height: 14px; margin: 0.6rem 0 0.3rem; overflow: hidden; border-radius: 999px; background: var(--segment-off); }
+.sequencer__live-bar i { display: block; width: 0; height: 100%; background: var(--mint); }
+.sequencer .field output { min-width: 3.4rem; color: #fff; }
+@media (max-width: 560px) {
+  .sequencer__grid, .sequencer__tracks { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
