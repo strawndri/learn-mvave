@@ -13,6 +13,13 @@ import songs from './songs.js';
 import ear from './ear.js';
 import expression from './expression.js';
 import plan from './plan.js';
+import connect from './connect.js';
+import arpeggiator from './arpeggiator.js';
+import scaleChord from './scale-chord.js';
+import noteRepeat from './note-repeat.js';
+import internalSound from './internal-sound.js';
+import sequencer from './sequencer.js';
+import settings from './settings.js';
 import sound from './sound.js';
 import faq from './faq.js';
 import glossary from './glossary.js';
@@ -21,6 +28,7 @@ export const MODULES = [
   { id: 'start', title: 'Start' },
   { id: 'fundamentals', title: 'Basics' },
   { id: 'practice', title: 'Practice' },
+  { id: 'features', title: "Your keyboard's features" },
   { id: 'extras', title: 'Extras' }
 ];
 
@@ -38,6 +46,13 @@ export const LESSONS = [
   songs,
   ear,
   expression,
+  connect,
+  settings,
+  arpeggiator,
+  scaleChord,
+  noteRepeat,
+  internalSound,
+  sequencer,
   plan,
   sound,
   faq,

@@ -80,7 +80,8 @@ export default {
     },
     {
       title: 'Screen',
-      body: '<p>The screen is in the middle of the keyboard. Check the manual for your model to see what it shows.</p>',
+      body: `<p>The 1.54 inch screen shows what the keyboard is doing: the preset, the octave, the MIDI channel, and the page of the button you hold (ARP, SCALE, GLOBE...).</p>
+<p class="muted">On the drawing, the screen changes when you turn on a function button.</p>`,
       stage: { focus: 'screen' },
       variants: {
         smk25: {
@@ -123,7 +124,7 @@ export default {
     {
       title: 'Faders',
       body: `<p>The faders are the bars that slide. Like the knobs, they change something in the app, like the volume of an instrument. Up increases it, down decreases it.</p>
-<p class="muted">Check your model's manual to see what each one controls.</p>`,
+<p class="muted">There are 4 faders. FADER BANK turns them into faders 5 to 8. What each one sends is set with the MIDI Suite app.</p>`,
       stage: { focus: 'faders' },
       task: { type: 'control', group: 'faders', index: 0 },
       hint: 'Slide the first fader.',
@@ -144,7 +145,8 @@ export default {
     },
     {
       title: 'Buttons',
-      body: `<p>The octave buttons make the keyboard lower or higher. An octave is 12 keys: the note is the same, just lower or higher. Use this when the music asks for notes beyond the {keys} keys.</p>
+      body: `<p>OCTAVE- and OCTAVE+ make the keyboard lower or higher. An octave is 12 keys: the note is the same, just lower or higher. Use this when the music asks for notes beyond the {keys} keys.</p>
+<p>The other buttons turn on the keyboard's functions: ARP, NOTE REPEAT, SCALE, CHORD, GLOBE (settings), BT (Bluetooth), PATCH, PARA and FX (built-in sound) and SEQ (sequencer). Each one has its own lesson in "Your keyboard's features", and on the drawing you can click them.</p>
 <p>The USB-C port gives power and connects the keyboard to the computer.</p>`,
       stage: { focus: 'buttons' },
       variants: {

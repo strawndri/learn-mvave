@@ -6,15 +6,22 @@ import { createScope } from '../utils/scope.js';
 import { WIDGETS } from '../widgets/index.js';
 import { createStage } from './stage.js';
 
-/** The tools offered on the free play page, in tab order: [tab label, widget name]. */
-const TABS = [
+/** The tools offered in the playground, in tab order: [tab label, widget name, keyboards (all when missing)]. */
+const ALL_TABS = [
   [UI.freePlay.tabs.metronome, 'metronome'],
   [UI.freePlay.tabs.scales, 'scaleExplorer'],
   [UI.freePlay.tabs.monitor, 'midiMonitor'],
+  [UI.freePlay.tabs.arp, 'arpPanel'],
+  [UI.freePlay.tabs.scaleChord, 'scaleChordPanel'],
+  [UI.freePlay.tabs.repeat, 'repeatPanel', ['smk37']],
+  [UI.freePlay.tabs.sounds, 'soundLab', ['smk37']],
+  [UI.freePlay.tabs.sequencer, 'sequencer', ['smk37']],
+  [UI.freePlay.tabs.settings, 'keyboardSettings'],
 ];
 
-/** Free play: the instrument on the right and a few tools (metronome, scales, MIDI test) on the left. */
+/** The playground: the instrument on the right and the tools on the left (metronome, scales, MIDI test, the keyboard's functions). */
 export function renderFreePlayPage(container) {
+  const TABS = ALL_TABS.filter(([, , devices]) => !devices || devices.includes(getDevice().id));
   const pageScope = createScope();
   let toolScope = createScope();
   const { element: stageElement, instrument } = createStage(pageScope);

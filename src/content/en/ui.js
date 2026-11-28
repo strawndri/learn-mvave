@@ -141,7 +141,10 @@ export const UI = {
   freePlay: {
     title: 'Playground',
     intro: (name) => `Play whatever you like. The keyboard answers to the mouse, the computer keyboard and your ${name}.`,
-    tabs: { metronome: 'metronome', scales: 'scales', monitor: 'MIDI keyboard test' },
+    tabs: {
+      metronome: 'metronome', scales: 'scales', monitor: 'MIDI keyboard test', arp: 'arpeggiator', scaleChord: 'scale and chord',
+      repeat: 'note repeat', sequencer: 'sequencer', sounds: 'built-in sounds', settings: 'octave and settings',
+    },
   },
 
   staff: { label: 'Musical staff' },

@@ -5,9 +5,12 @@ import { mountIntervalExplorer } from './interval-explorer.js';
 import { mountKeyFinder } from './key-finder.js';
 import { mountMetronome } from './metronome.js';
 import { mountMidiMonitor } from './midi-monitor.js';
+import { mountArpPanel, mountKeyboardSettings, mountRepeatPanel, mountScaleChordPanel } from './mode-panels.js';
 import { mountProgressionPlayer } from './progression-player.js';
 import { mountChordEarQuiz, mountIntervalEarQuiz, mountKeyQuiz, mountNoteEarQuiz, mountStaffQuiz } from './quizzes.js';
 import { mountScaleExplorer } from './scale-explorer.js';
+import { mountSequencer } from './sequencer.js';
+import { mountSoundLab } from './sound-lab.js';
 import { mountSongTrainer } from './song-trainer.js';
 import { mountSoundDemo } from './sound-demo.js';
 import { mountStudyPlan } from './study-plan.js';
@@ -19,7 +22,7 @@ import { h } from '../utils/dom.js';
  * Widgets are the interactive tools a lesson step can show. A lesson refers to them by name:
  *   widget: { name: 'scaleExplorer', props: {} }
  * Each mount function receives (container, { instrument, scope, props }):
- *   instrument  the SMK-37 drawing, for lighting keys
+ *   instrument  the keyboard drawing, for lighting keys
  *   scope       register listeners and timers here; they are removed when the step changes
  */
 export const WIDGETS = {
@@ -40,6 +43,12 @@ export const WIDGETS = {
   studyPlan: mountStudyPlan,
   glossary: mountGlossary,
   soundDemo: mountSoundDemo,
+  arpPanel: mountArpPanel,
+  repeatPanel: mountRepeatPanel,
+  scaleChordPanel: mountScaleChordPanel,
+  keyboardSettings: mountKeyboardSettings,
+  sequencer: mountSequencer,
+  soundLab: mountSoundLab,
 };
 
 /** Static pictures a lesson step can show: visual: { name: 'hands' }. */

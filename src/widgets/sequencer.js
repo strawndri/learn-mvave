@@ -22,8 +22,9 @@ const DEFAULTS = { pattern: 0, mode: 'keys', steps: 16, gate: 50, swing: 50, tem
  * A step sequencer like the SMK-37 Pro's: 8 patterns of up to 64 steps in Key, Drum and Live modes.
  * Edits save by themselves into the current pattern, as on the keyboard.
  */
-export function mountSequencer(container, { instrument, scope }) {
+export function mountSequencer(container, { instrument, scope, props = {} }) {
   const settings = { ...DEFAULTS, ...readStored('seq:settings', {}) };
+  if (props.mode) settings.mode = props.mode; // a lesson step can open a given mode: 'keys' | 'drum' | 'live'
   const stored = readStored('seq:patterns', []);
   const patterns = Array.from({ length: PATTERN_SLOTS }, (_, i) => normalizePattern(stored[i]));
 
