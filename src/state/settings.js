@@ -7,11 +7,12 @@ import { readStored, writeStored } from '../utils/storage.js';
 /** User preferences that survive a reload: note naming, volume and which keyboard is drawn. */
 
 const settings = {
-  notation: readStored('notation', 'pt'), // 'pt' = Dó Ré Mi, 'en' = C D E
+  notation: readStored('notation', 'en'), // 'en' = C D E, 'solfege' = Do Re Mi
   volume: readStored('volume', 0.7),
   device: readStored('device', DEFAULT_DEVICE), // 'smk37' | 'smk25'
 };
 if (!(settings.device in DEVICES)) settings.device = DEFAULT_DEVICE;
+if (settings.notation === 'pt') settings.notation = 'solfege'; // saved by the Portuguese version of the site
 
 /** Apply the saved preferences (call once at startup). */
 export function initSettings() {
@@ -26,7 +27,7 @@ export const getDevice = () => DEVICES[settings.device];
 export const hasChosenDevice = () => readStored('device', null) !== null;
 
 export function toggleNotation() {
-  settings.notation = settings.notation === 'pt' ? 'en' : 'pt';
+  settings.notation = settings.notation === 'en' ? 'solfege' : 'en';
   writeStored('notation', settings.notation);
   setNotation(settings.notation);
   events.emit('settings:change');

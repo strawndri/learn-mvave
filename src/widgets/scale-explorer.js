@@ -1,6 +1,6 @@
 import { playSequence } from '../audio/sequencer.js';
-import { SCALE_TEXT } from '../content/pt-BR/music-terms.js';
-import { UI } from '../content/pt-BR/ui.js';
+import { SCALE_TEXT } from '../content/en/music-terms.js';
+import { UI } from '../content/en/ui.js';
 import { ROOT_NOTES } from '../theory/notes.js';
 import { SCALES, scaleMidis, scaleNotes } from '../theory/scales.js';
 import { button, createPlayer, labeled, noteChip, optionSelect, rootSelect } from '../ui/components.js';

@@ -1,5 +1,5 @@
 import * as synth from '../audio/synth.js';
-import { UI } from '../content/pt-BR/ui.js';
+import { UI } from '../content/en/ui.js';
 import { midiNoteName } from '../theory/notes.js';
 import { h } from '../utils/dom.js';
 

@@ -18,8 +18,8 @@ export const UI = {
   header: {
     energy: 'energia',
     level: (level) => `nível ${level}`,
-    notation: (mode) => `notas: ${mode === 'pt' ? 'Dó Ré Mi' : 'C D E'}`,
-    notationHint: 'Trocar entre Dó Ré Mi e C D E',
+    notation: (mode) => `notes: ${mode === 'solfege' ? 'Do Re Mi' : 'C D E'}`,
+    notationHint: 'Switch between C D E and Do Re Mi',
     device: (name) => `teclado: ${name}`,
     deviceHint: 'Trocar de teclado na página inicial',
     volume: 'volume',

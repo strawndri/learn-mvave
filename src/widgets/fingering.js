@@ -1,5 +1,5 @@
 import { playSequence } from '../audio/sequencer.js';
-import { UI } from '../content/pt-BR/ui.js';
+import { UI } from '../content/en/ui.js';
 import { button, createPlayer } from '../ui/components.js';
 import { h } from '../utils/dom.js';
 

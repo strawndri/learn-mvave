@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { lessonsFor } from '../src/app/catalog.js';
-import { LESSONS, MODULES } from '../src/content/pt-BR/lessons/index.js';
-import { SONGS } from '../src/content/pt-BR/songs.js';
+import { LESSONS, MODULES } from '../src/content/en/lessons/index.js';
+import { SONGS } from '../src/content/en/songs.js';
 import { parseSong } from '../src/theory/songs.js';
 import { DEVICE_IDS, DEVICES, fitToKeys } from '../src/ui/instrument/geometry.js';
 import { VISUALS, WIDGETS } from '../src/widgets/index.js';

@@ -1,4 +1,4 @@
-import { UI } from '../content/pt-BR/ui.js';
+import { UI } from '../content/en/ui.js';
 import { h, svg } from '../utils/dom.js';
 
 /** Small illustrations used by lessons. */

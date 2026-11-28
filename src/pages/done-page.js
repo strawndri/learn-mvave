@@ -1,6 +1,6 @@
 import { findLesson, getLessons, lessonNumber, nextLesson } from '../app/catalog.js';
 import { navigate } from '../app/router.js';
-import { UI } from '../content/pt-BR/ui.js';
+import { UI } from '../content/en/ui.js';
 import {
   getEnergy, getLessonNote, getLevel, isLessonDone, reopenLesson, saveLessonNote,
 } from '../state/progress.js';

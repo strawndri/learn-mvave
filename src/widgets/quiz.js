@@ -1,4 +1,4 @@
-import { UI } from '../content/pt-BR/ui.js';
+import { UI } from '../content/en/ui.js';
 import { ENERGY_REWARD, addEnergy } from '../state/progress.js';
 import { h } from '../utils/dom.js';
 

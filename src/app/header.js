@@ -1,4 +1,4 @@
-import { UI } from '../content/pt-BR/ui.js';
+import { UI } from '../content/en/ui.js';
 import { connectMidi, getMidiState } from '../input/midi-input.js';
 import { changeVolume, getDevice, getNotation, getVolume, toggleNotation } from '../state/settings.js';
 import { getEnergy, getLevel } from '../state/progress.js';

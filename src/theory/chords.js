@@ -24,7 +24,7 @@ export function chordNotes(root, chordId) {
     simplifySpelling(spellNote((root.letter + degree - 1) % 7, root.pitchClass + distance), root));
 }
 
-/** Chord name such as 'Dó', 'Dóm' or 'Dó7'. */
+/** Chord name such as 'C', 'Cm' or 'C7'. */
 export function chordName(root, chordId) {
   return formatNote(root.letter, root.accidental) + CHORDS[chordId].symbol;
 }

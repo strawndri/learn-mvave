@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { UI } from '../src/content/pt-BR/ui.js';
+import { UI } from '../src/content/en/ui.js';
 
 /** Every .js file under a folder. */
 function sourceFiles(folder) {

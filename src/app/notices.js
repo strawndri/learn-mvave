@@ -1,4 +1,4 @@
-import { UI } from '../content/pt-BR/ui.js';
+import { UI } from '../content/en/ui.js';
 import { getMidiState } from '../input/midi-input.js';
 import { h } from '../utils/dom.js';
 import { events } from '../utils/events.js';

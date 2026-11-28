@@ -13,7 +13,7 @@ const SEMITONE_BY_CODE = {
 };
 const LABEL_BY_CODE = {
   KeyA: 'A', KeyW: 'W', KeyS: 'S', KeyE: 'E', KeyD: 'D', KeyF: 'F', KeyT: 'T', KeyG: 'G', KeyY: 'Y', KeyH: 'H',
-  KeyU: 'U', KeyJ: 'J', KeyK: 'K', KeyO: 'O', KeyL: 'L', KeyP: 'P', Semicolon: 'Ç', Quote: '~',
+  KeyU: 'U', KeyJ: 'J', KeyK: 'K', KeyO: 'O', KeyL: 'L', KeyP: 'P', Semicolon: ';', Quote: "'",
 };
 const DEFAULT_BASE_MIDI = 60;
 const LOWEST_BASE = 24;

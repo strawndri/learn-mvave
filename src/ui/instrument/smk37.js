@@ -1,7 +1,7 @@
 import { computerKeyFor } from '../../input/computer-keyboard.js';
 import { hitPad, pressNote, releaseNote } from '../../input/note-input.js';
 import * as synth from '../../audio/synth.js';
-import { UI } from '../../content/pt-BR/ui.js';
+import { UI } from '../../content/en/ui.js';
 import { isBlackKey, midiNoteName, pitchClassName, pitchClassOf } from '../../theory/notes.js';
 import { h, setCssVars } from '../../utils/dom.js';
 import { events } from '../../utils/events.js';

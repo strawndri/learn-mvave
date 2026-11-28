@@ -7,7 +7,7 @@
 
 export const LETTERS = {
   en: ['C', 'D', 'E', 'F', 'G', 'A', 'B'],
-  pt: ['Dó', 'Ré', 'Mi', 'Fá', 'Sol', 'Lá', 'Si'],
+  solfege: ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si'],
 };
 
 /** Pitch class (0..11) of each natural note, C to B. */
@@ -19,11 +19,11 @@ const BLACK_PITCH_CLASSES = [1, 3, 6, 8, 10];
 const SHARP_SPELLINGS = [[0, 0], [0, 1], [1, 0], [1, 1], [2, 0], [3, 0], [3, 1], [4, 0], [4, 1], [5, 0], [5, 1], [6, 0]];
 const FLAT_SPELLINGS = [[0, 0], [1, -1], [1, 0], [2, -1], [2, 0], [3, 0], [4, -1], [4, 0], [5, -1], [5, 0], [6, -1], [6, 0]];
 
-let notation = 'pt';
+let notation = 'en';
 
-/** Choose how letters are shown: 'pt' (Dó Ré Mi) or 'en' (C D E). */
+/** Choose how notes are named: 'en' (C D E) or 'solfege' (Do Re Mi). */
 export function setNotation(value) {
-  notation = value === 'en' ? 'en' : 'pt';
+  notation = value === 'solfege' ? 'solfege' : 'en';
 }
 
 export function getNotation() {
@@ -37,7 +37,7 @@ export const isBlackKey = (midi) => BLACK_PITCH_CLASSES.includes(pitchClassOf(mi
 const accidentalSymbol = (accidental) =>
   accidental > 0 ? '♯'.repeat(accidental) : accidental < 0 ? '♭'.repeat(-accidental) : '';
 
-/** Text of a spelled note, e.g. formatNote(0, 1) -> 'Dó♯' (or 'C♯'). */
+/** Text of a spelled note, e.g. formatNote(0, 1) -> 'C♯' (or 'Do♯'). */
 export function formatNote(letterIndex, accidental) {
   return LETTERS[notation][letterIndex] + accidentalSymbol(accidental);
 }

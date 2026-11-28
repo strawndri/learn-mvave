@@ -1,6 +1,6 @@
 import { playSequence } from '../audio/sequencer.js';
-import { CHORD_TEXT } from '../content/pt-BR/music-terms.js';
-import { UI } from '../content/pt-BR/ui.js';
+import { CHORD_TEXT } from '../content/en/music-terms.js';
+import { UI } from '../content/en/ui.js';
 import { chordMidis, chordName } from '../theory/chords.js';
 import { INTERVALS, findInterval } from '../theory/intervals.js';
 import { getDevice } from '../state/settings.js';
@@ -65,7 +65,7 @@ function listenButtons(stage, ...buttons) {
   stage.append(h('div', { class: 'widget__row' }, buttons));
 }
 
-/** "Which note do you hear?" Dó is available as a reference. */
+/** "Which note do you hear?" C is available as a reference. */
 export function mountNoteEarQuiz(container, context) {
   const player = createPlayer(context.scope, playSequence);
   const noteQuestion = (pitchClasses) => ({ stage }) => {

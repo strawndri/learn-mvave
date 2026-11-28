@@ -1,4 +1,4 @@
-import { UI } from '../content/pt-BR/ui.js';
+import { UI } from '../content/en/ui.js';
 import { getDevice } from '../state/settings.js';
 import { midiNoteName } from '../theory/notes.js';
 import { button } from '../ui/components.js';

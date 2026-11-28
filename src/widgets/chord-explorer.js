@@ -1,6 +1,6 @@
 import { playSequence } from '../audio/sequencer.js';
-import { CHORD_TEXT } from '../content/pt-BR/music-terms.js';
-import { UI } from '../content/pt-BR/ui.js';
+import { CHORD_TEXT } from '../content/en/music-terms.js';
+import { UI } from '../content/en/ui.js';
 import { CHORDS, chordMidis, chordName, chordNotes } from '../theory/chords.js';
 import { getDevice } from '../state/settings.js';
 import { ROOT_NOTES } from '../theory/notes.js';

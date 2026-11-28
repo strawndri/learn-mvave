@@ -1,5 +1,5 @@
-import { REFERENCES, REFERENCES_NOTE } from '../content/pt-BR/references.js';
-import { UI } from '../content/pt-BR/ui.js';
+import { REFERENCES, REFERENCES_NOTE } from '../content/en/references.js';
+import { UI } from '../content/en/ui.js';
 import { h } from '../utils/dom.js';
 
 /** The list of outside sources used to explain the lessons. Route: #/references. */
