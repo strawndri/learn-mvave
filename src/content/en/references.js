@@ -3,28 +3,28 @@ export const REFERENCES = [
   {
     title: 'Pitch wheel (Wikipedia)',
     url: 'https://en.wikipedia.org/wiki/Pitch_wheel',
-    used: 'Como a roda de pitch bend funciona e que o padrão é de 2 semitons para cima ou para baixo. Usado na lição "Conheça seu teclado".'
+    used: 'How the pitch bend wheel works, and that the default range is 2 semitones up or down. Used in the lesson "Meet your keyboard".'
   },
   {
     title: 'Vibrato (Wikipedia)',
     url: 'https://en.wikipedia.org/wiki/Vibrato',
-    used: 'A definição de vibrato como uma mudança regular na altura da nota. Usado na lição "Conheça seu teclado".'
+    used: 'The definition of vibrato as a regular change in the pitch of a note. Used in the lesson "Meet your keyboard".'
   },
   {
     title: 'MIDI 1.0 Control Change Messages (MIDI Association)',
     url: 'https://midi.org/midi-1-0-control-change-messages',
-    used: 'A roda de modulação é o controle MIDI 1 e o pedal sustain é o controle 64. Usado nas lições "Conheça seu teclado" e "Força, pedal e efeitos".'
+    used: 'The modulation wheel is MIDI control 1 and the sustain pedal is control 64. Used in the lessons "Meet your keyboard" and "Velocity, pedal and effects".'
   },
   {
     title: 'Sustain pedal (Wikipedia)',
     url: 'https://en.wikipedia.org/wiki/Sustain_pedal',
-    used: 'O que o pedal faz com o som depois que a tecla é solta. Usado na lição "Força, pedal e efeitos".'
+    used: 'What the pedal does to the sound after the key is released. Used in the lesson "Velocity, pedal and effects".'
   },
   {
     title: 'MIDI (Wikipedia)',
     url: 'https://en.wikipedia.org/wiki/MIDI',
-    used: 'MIDI manda mensagens (nota, força, rodas), não som. Usado no glossário e na lição "Força, pedal e efeitos".'
+    used: 'MIDI sends messages (note, velocity, wheels), not sound. Used in the glossary and in the lesson "Velocity, pedal and effects".'
   }
 ];
 
-export const REFERENCES_NOTE = 'Os textos das lições são escritos aqui, com palavras simples. Os sons dos exemplos são sintetizados no próprio site: servem para ilustrar o efeito e não imitam um instrumento de verdade. As fontes estão em inglês.';
+export const REFERENCES_NOTE = 'The lesson texts are written here, in plain words. The example sounds are synthesized in the site itself: they illustrate the effect and do not imitate a real instrument.';

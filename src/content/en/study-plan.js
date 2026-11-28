@@ -1,35 +1,35 @@
 // 8-week study plan: weeks with checklist items
 export const STUDY_PLAN = [
   {
-    title: 'Semana 1: as teclas',
-    items: ['Achar todos os Dó', 'Dó a Sol com a mão direita, dedos 1 a 5', 'Uma nota por clique do metrônomo a 60 bpm']
+    title: 'Week 1: the keys',
+    items: ['Find all the Cs', 'C to G with the right hand, fingers 1 to 5', 'One note per metronome click at 60 bpm']
   },
   {
-    title: 'Semana 2: a outra mão e a pauta',
-    items: ['Dó a Sol com a mão esquerda', 'Quiz da pauta: Dó4 a Sol4', '"Ode à Alegria" sem erro']
+    title: 'Week 2: the other hand and the staff',
+    items: ['C to G with the left hand', 'Staff quiz: C4 to G4', '"Ode to Joy" with no mistakes']
   },
   {
-    title: 'Semana 3: escalas',
-    items: ['Escala de Dó maior com a mão direita', 'A mesma com a mão esquerda', '"Brilha, brilha, estrelinha" sem erro']
+    title: 'Week 3: scales',
+    items: ['C major scale with the right hand', 'The same with the left hand', '"Twinkle Twinkle Little Star" with no mistakes']
   },
   {
-    title: 'Semana 4: acordes',
-    items: ['C, F, G e Am com a mão esquerda', 'Trocar de C para G sem parar', 'Progressão I V vi IV em Dó']
+    title: 'Week 4: chords',
+    items: ['C, F, G and Am with the left hand', 'Switch from C to G without stopping', 'I V vi IV progression in C']
   },
   {
-    title: 'Semana 5: mãos juntas',
-    items: ['Baixo na esquerda, acorde na direita', '"Parabéns pra você" com a direita', 'Ouvido: acorde maior ou menor']
+    title: 'Week 5: hands together',
+    items: ['Bass in the left hand, chord in the right', '"Happy Birthday" with the right hand', 'Ear: major or minor chord']
   },
   {
-    title: 'Semana 6: inversões',
-    items: ['C, F e G nas três posições', 'Trocar de acorde movendo pouco a mão', 'Acordes com sétima: G7, Cmaj7, Am7']
+    title: 'Week 6: inversions',
+    items: ['C, F and G in all three positions', 'Change chords while moving your hand as little as possible', 'Seventh chords: G7, Cmaj7, Am7']
   },
   {
-    title: 'Semana 7: improviso',
-    items: ['Pentatônica de Lá menor sobre Am, F, C, G', 'Blues de 12 compassos', 'Tirar de ouvido o começo de uma música']
+    title: 'Week 7: improvisation',
+    items: ['A minor pentatonic over Am, F, C, G', '12-bar blues', 'Work out the start of a song by ear']
   },
   {
-    title: 'Semana 8: sua música',
-    items: ['Escolher uma música simples', 'Tocar do começo ao fim, devagar', 'Gravar você tocando']
+    title: 'Week 8: your song',
+    items: ['Pick a simple song', 'Play from start to end, slowly', 'Record yourself playing']
   }
 ];
