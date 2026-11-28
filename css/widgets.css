@@ -135,3 +135,14 @@
 @media (max-width: 560px) {
   .sequencer__grid, .sequencer__tracks { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* sound lab (SMK-37 Pro internal sound: PATCH, PARA, FX) */
+.sound-lab__patches { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 0.4rem; margin: 0.6rem 0; }
+.sound-lab__patches .btn { justify-content: flex-start; text-align: left; }
+.sound-lab__pages h4 { margin: 0.6rem 0 0.2rem; }
+.sound-lab__control { margin: 0.5rem 0; }
+.sound-lab__control small, .sound-lab__shape { display: block; }
+.sound-lab__control input[type='range'] { flex: 1; min-width: 6rem; }
+.sound-lab__value { min-width: 2.6rem; text-align: right; color: #fff; }
+@media (max-width: 640px) { .sound-lab__pages { grid-template-columns: 1fr; } }
+/* end sound lab */

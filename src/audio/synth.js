@@ -1,9 +1,23 @@
+import { BANK_IDS, BANKS, getPatch } from '../content/en/patches.js';
 import { events } from '../utils/events.js';
+import { createFmVoice } from './fm.js';
 
 /**
  * A small Web Audio synthesizer: a piano-like voice, a few drum sounds and the
  * metronome click. Everything is created lazily on first use because browsers
  * only allow audio after a user gesture.
+ *
+ * It also copies the SMK-37 Pro internal sound: when it is on (PATCH button or
+ * `setPatchEnabled(true)`), notes use the FM patch picked in banks A to D (see fm.js),
+ * shaped by the PARA page. The FX page (cutoff, distortion, delay, reverb) sits after
+ * everything the app plays.
+ *
+ * Signal path:
+ *   piano, drums, click ─┐
+ *   FM voices → fmBus ───┴→ masterGain → expressionGain → [lowpass] → distortion
+ *     → delay → reverb → compressor → speakers
+ * Each effect has a dry and a wet path; at the default values the wet paths are silent
+ * and the lowpass is bypassed, so the sound is the same as without the chain.
  */
 
 const MASTER_SCALE = 0.6;
@@ -25,6 +39,25 @@ let volume = 0.7;
 let sustainOn = false;
 let bendCents = 0;
 let warnedUnavailable = false;
+let expression = 1;
+let fmBus = null; // volume of the internal sound (PARA volume)
+let expressionGain = null;
+let fx = null; // the effect nodes, see buildFxChain
+
+const MIN_CUTOFF_HZ = 150;
+const MAX_CUTOFF_HZ = 18000;
+const DELAY_SECONDS = 0.32;
+const DELAY_FEEDBACK = 0.38;
+const REVERB_SECONDS = 2.4;
+
+/** The internal sound state: on/off, the chosen patch and the PARA and FX pages. */
+const sound = {
+  enabled: false,
+  bank: 0,
+  patch: 0,
+  para: { algorithm: BANKS[0].patches[0].algorithm, feedback: BANKS[0].patches[0].feedback, mono: false, volume: 0.8 },
+  fx: { cutoff: 1, distortion: 0, reverb: 0, delay: 0 },
+};
 
 /** Active voices by MIDI note: { gain, partials: [{ oscillator, detune }], sustained } */
 const voices = new Map();
@@ -44,8 +77,11 @@ export function getAudioContext() {
     masterGain = context.createGain();
     masterGain.gain.value = volume * MASTER_SCALE;
     const compressor = context.createDynamicsCompressor();
-    masterGain.connect(compressor);
+    buildFxChain(context, masterGain, compressor);
     compressor.connect(context.destination);
+    fmBus = context.createGain();
+    fmBus.gain.value = sound.para.volume;
+    fmBus.connect(masterGain);
 
     const lfo = context.createOscillator();
     lfo.frequency.value = VIBRATO_RATE_HZ;
@@ -58,6 +94,99 @@ export function getAudioContext() {
   return context;
 }
 
+/** Equal-power dry/wet levels for a mix from 0 (all dry) to 1 (all wet). */
+const dryWet = (mix) => [Math.cos((mix * Math.PI) / 2), Math.sin((mix * Math.PI) / 2)];
+
+/** A soft clipping curve for the distortion. */
+function distortionCurve(amount = 40) {
+  const curve = new Float32Array(1024);
+  for (let i = 0; i < curve.length; i++) {
+    const x = (i / (curve.length - 1)) * 2 - 1;
+    curve[i] = ((1 + amount) * x) / (1 + amount * Math.abs(x));
+  }
+  return curve;
+}
+
+/** A stereo impulse made of noise that fades out: a simple room for the convolver. */
+function reverbImpulse(ctx) {
+  const length = Math.round(ctx.sampleRate * REVERB_SECONDS);
+  const impulse = ctx.createBuffer(2, length, ctx.sampleRate);
+  for (let channel = 0; channel < 2; channel++) {
+    const samples = impulse.getChannelData(channel);
+    for (let i = 0; i < length; i++) samples[i] = (Math.random() * 2 - 1) * (1 - i / length) ** 3;
+  }
+  return impulse;
+}
+
+/** A stage with a dry path and a wet path (through `effectIn` ... `effectOut`) that meet in `output`. */
+function dryWetStage(ctx, input, output, effectIn, effectOut) {
+  const dry = ctx.createGain();
+  const wet = ctx.createGain();
+  wet.gain.value = 0;
+  input.connect(dry);
+  dry.connect(output);
+  input.connect(effectIn);
+  effectOut.connect(wet);
+  wet.connect(output);
+  return { dry, wet };
+}
+
+function buildFxChain(ctx, input, output) {
+  expressionGain = ctx.createGain();
+  expressionGain.gain.value = expression;
+  input.connect(expressionGain);
+
+  const lowpass = ctx.createBiquadFilter();
+  lowpass.type = 'lowpass';
+  lowpass.Q.value = 0.9;
+  const distortionIn = ctx.createGain();
+  lowpass.connect(distortionIn);
+
+  const shaper = ctx.createWaveShaper();
+  shaper.curve = distortionCurve();
+  shaper.oversample = '2x';
+  const shaperLevel = ctx.createGain();
+  shaperLevel.gain.value = 0.5; // the clipped sound is much louder
+  shaper.connect(shaperLevel);
+  const delayIn = ctx.createGain();
+  const distortion = dryWetStage(ctx, distortionIn, delayIn, shaper, shaperLevel);
+
+  const delayNode = ctx.createDelay(2);
+  delayNode.delayTime.value = DELAY_SECONDS;
+  const delayFeedback = ctx.createGain();
+  delayFeedback.gain.value = DELAY_FEEDBACK;
+  delayNode.connect(delayFeedback);
+  delayFeedback.connect(delayNode);
+  const reverbIn = ctx.createGain();
+  const delay = dryWetStage(ctx, delayIn, reverbIn, delayNode, delayNode);
+
+  const convolver = ctx.createConvolver();
+  convolver.buffer = reverbImpulse(ctx);
+  const reverb = dryWetStage(ctx, reverbIn, output, convolver, convolver);
+
+  fx = { lowpass, distortionIn, lowpassActive: null, distortion, delay, reverb };
+  applyFx();
+}
+
+/** Send the FX values to the nodes. The lowpass is left out of the path when fully open. */
+function applyFx() {
+  if (!fx) return;
+  const now = context.currentTime;
+  const { cutoff, distortion, delay, reverb } = sound.fx;
+  const filterOn = cutoff < 1;
+  if (fx.lowpassActive !== filterOn) {
+    expressionGain.disconnect();
+    expressionGain.connect(filterOn ? fx.lowpass : fx.distortionIn);
+    fx.lowpassActive = filterOn;
+  }
+  fx.lowpass.frequency.setTargetAtTime(MIN_CUTOFF_HZ * (MAX_CUTOFF_HZ / MIN_CUTOFF_HZ) ** cutoff, now, 0.02);
+  for (const [stage, mix] of [[fx.distortion, distortion], [fx.delay, delay], [fx.reverb, reverb]]) {
+    const [dry, wet] = dryWet(mix);
+    stage.dry.gain.setTargetAtTime(dry, now, 0.02);
+    stage.wet.gain.setTargetAtTime(wet, now, 0.02);
+  }
+}
+
 export function setMasterVolume(value) {
   volume = value;
   if (masterGain) masterGain.gain.value = volume * MASTER_SCALE;
@@ -65,13 +194,82 @@ export function setMasterVolume(value) {
 
 export const getMasterVolume = () => volume;
 
+/** Extra gain for an expression pedal, 0..1 (1 = full, the default). Applies to everything. */
+export function setExpression(value) {
+  expression = Math.max(0, Math.min(1, value));
+  if (expressionGain) expressionGain.gain.setTargetAtTime(expression, context.currentTime, 0.02);
+}
+
+export const getExpression = () => expression;
+
+// ---------------------------------------------------------------- internal sound (PATCH, PARA, FX)
+
+const clamp01 = (value) => Math.max(0, Math.min(1, Number(value) || 0));
+const bankIndex = (bank) => (typeof bank === 'string' ? BANK_IDS.indexOf(bank.toUpperCase()) : bank);
+
+/** A copy of the internal sound state, with the current patch object. */
+export function getSoundState() {
+  return {
+    enabled: sound.enabled,
+    bank: sound.bank,
+    bankId: BANK_IDS[sound.bank],
+    patch: sound.patch,
+    patchData: getPatch(sound.bank, sound.patch),
+    para: { ...sound.para },
+    fx: { ...sound.fx },
+  };
+}
+
+/** Turn the internal sound on (notes use the FM patch) or off (notes use the piano voice). */
+export function setPatchEnabled(on) {
+  if (sound.enabled === Boolean(on)) return;
+  stopAllVoices();
+  sound.enabled = Boolean(on);
+  events.emit('sound:change');
+}
+
+/** Pick a preset: `bank` is 'A'..'D' or 0..3, `index` is 0..7. Loads its algorithm and feedback into PARA. */
+export function selectPatch(bank, index) {
+  const b = bankIndex(bank);
+  const patch = getPatch(b, index);
+  if (!patch) return;
+  sound.bank = b;
+  sound.patch = index;
+  sound.para.algorithm = patch.algorithm;
+  sound.para.feedback = patch.feedback;
+  events.emit('sound:change');
+}
+
+/** Change the PARA page: { algorithm (1..32), feedback (0..1), mono (boolean), volume (0..1) }. */
+export function setPara(values) {
+  const para = sound.para;
+  if (values.algorithm !== undefined) para.algorithm = Math.max(1, Math.min(32, Math.round(Number(values.algorithm) || 1)));
+  if (values.feedback !== undefined) para.feedback = clamp01(values.feedback);
+  if (values.mono !== undefined) para.mono = Boolean(values.mono);
+  if (values.volume !== undefined) para.volume = clamp01(values.volume);
+  if (fmBus) fmBus.gain.setTargetAtTime(para.volume, context.currentTime, 0.02);
+  events.emit('sound:change');
+}
+
+/** Change the FX page, all 0..1: { cutoff (1 = open), distortion, reverb, delay } (0 = dry). */
+export function setFx(values) {
+  for (const key of Object.keys(sound.fx)) if (values[key] !== undefined) sound.fx[key] = clamp01(values[key]);
+  applyFx();
+  events.emit('sound:change');
+}
+
+// The PATCH button on the drawing turns the internal sound on and off.
+events.on('device:button', ({ id } = {}) => {
+  if (id === 'PATCH') setPatchEnabled(!sound.enabled);
+});
+
 function stopVoice(midi, { fast = false } = {}) {
   const voice = voices.get(midi);
   if (!voice || !context) return;
   voices.delete(midi);
 
   const now = context.currentTime;
-  const releaseSeconds = fast ? 0.04 : 0.4;
+  const releaseSeconds = fast ? 0.04 : (voice.release ?? 0.4);
   const gain = voice.gain.gain;
   if (gain.cancelAndHoldAtTime) {
     gain.cancelAndHoldAtTime(now);
@@ -97,7 +295,29 @@ function stopVoice(midi, { fast = false } = {}) {
       }
     }
     voice.gain.disconnect();
+    for (const node of voice.nodes || []) node.disconnect();
   }, (releaseSeconds * 2 + 0.3) * 1000);
+}
+
+/** Stop every sounding note quickly (used when the voice type changes). */
+function stopAllVoices() {
+  for (const midi of [...voices.keys()]) stopVoice(midi, { fast: true });
+}
+
+/** Start a note with the current FM patch. */
+function fmNoteOn(ctx, midi, velocity) {
+  if (sound.para.mono) for (const other of [...voices.keys()]) stopVoice(other, { fast: true });
+  const voice = createFmVoice(ctx, {
+    destination: fmBus,
+    vibrato: vibratoGain,
+    frequency: midiToFrequency(midi),
+    velocity,
+    patch: getPatch(sound.bank, sound.patch),
+    algorithm: sound.para.algorithm,
+    feedback: sound.para.feedback,
+    bendCents,
+  });
+  voices.set(midi, { ...voice, sustained: false });
 }
 
 /** Start a note. `velocity` is 1..127. Also tells the UI the key should look pressed. */
@@ -106,6 +326,10 @@ export function noteOn(midi, velocity = 96) {
   const ctx = getAudioContext();
   if (!ctx) return;
   stopVoice(midi, { fast: true });
+  if (sound.enabled) {
+    fmNoteOn(ctx, midi, velocity);
+    return;
+  }
 
   const now = ctx.currentTime;
   const frequency = midiToFrequency(midi);
