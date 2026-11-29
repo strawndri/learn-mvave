@@ -40,3 +40,14 @@ test('velocity curve 4 always gives full velocity', () => {
   assert.equal(applyCurve(64, 1), 64);
   assert.ok(applyCurve(40, 3) > 40);
 });
+
+test('with Latch on, the ARP button does not turn the arpeggiator off', async () => {
+  const { pressButton } = await import('../src/modes/buttons.js');
+  const { setMode, state } = await import('../src/modes/performance.js');
+  setMode('arp', { on: true, latch: true });
+  pressButton('ARP');
+  assert.equal(state.arp.on, true);
+  setMode('arp', { latch: false });
+  pressButton('ARP');
+  assert.equal(state.arp.on, false);
+});

@@ -1,13 +1,14 @@
 import { findLesson } from '../app/catalog.js';
 import { navigate, replaceRoute } from '../app/router.js';
 import { UI } from '../content/en/ui.js';
+import { stopModes } from '../modes/performance.js';
 import {
   ENERGY_REWARD, completeLesson, completeStep, isLessonDone, isStepDone,
 } from '../state/progress.js';
-import { button, segmentedBar } from '../ui/components.js';
-import { h } from '../utils/dom.js';
 import { getDevice } from '../state/settings.js';
+import { button, segmentedBar } from '../ui/components.js';
 import { fitToKeys } from '../ui/instrument/geometry.js';
+import { h } from '../utils/dom.js';
 import { createScope } from '../utils/scope.js';
 import { VISUALS, WIDGETS } from '../widgets/index.js';
 import { createStage } from './stage.js';
@@ -101,6 +102,7 @@ export function renderLessonPage(container, [lessonId, stepParam]) {
   }
 
   function showStep(index) {
+    stopModes(); // a latched arpeggio or repeating pad from the last step stops here
     stepScope.dispose();
     stepScope = createScope();
     stepIndex = index;

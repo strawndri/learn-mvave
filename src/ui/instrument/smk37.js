@@ -389,7 +389,7 @@ export function createInstrument(container, { device: fixedDevice = null, minSca
       const keyElement = keyElements.get(midi);
       if (!keyElement) return;
       keyElement.classList.add(stateClass(state));
-      scope.timeout(() => keyElement.classList.remove(stateClass(state)), milliseconds);
+      lifetime.timeout(() => keyElement.classList.remove(stateClass(state)), milliseconds);
     },
 
     /** Mark pads (0..15) as the thing to press. */

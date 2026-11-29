@@ -67,9 +67,11 @@ export function setMode(group, values) {
   else state[group] = values;
   if (group === 'octave') state.octave = clamp(state.octave, -3, 3);
   if (group === 'transpose') state.transpose = clamp(state.transpose, -12, 12);
-  releaseEverything();
+  // Only changes that alter which notes a key plays cut the held notes; tempo, gate or a curve do not.
+  if (NOTE_GROUPS.includes(group)) releaseEverything();
   if (!state.arp.on) arp.stop();
-  if (!state.repeat.on) repeat.stopAll();
+  else if (group === 'arp' && values.latch === false) arp.unlatch();
+  if (!state.repeat.on || (group === 'repeat' && values.latch === false)) repeat.stopAll();
   events.emit('performance:change', { group });
 }
 
@@ -83,6 +85,7 @@ export function resetModes() {
 }
 
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+const NOTE_GROUPS = ['octave', 'transpose', 'scale', 'chord', 'arp'];
 
 /** Velocity curves: 1 is the plain response, 2 and 3 make soft presses louder, 4 is always full. */
 export function applyCurve(velocity, curve) {
@@ -269,6 +272,12 @@ const arp = (() => {
         return;
       }
       held.splice(held.indexOf(entry), 1);
+      if (!held.length) stop();
+    },
+    /** Latch was turned off: drop the keys that are already up, and stop if none is held. */
+    unlatch() {
+      latched = false;
+      for (let i = held.length - 1; i >= 0; i--) if (!held[i].down) held.splice(i, 1);
       if (!held.length) stop();
     },
     stop,

@@ -85,7 +85,7 @@ export function mountSequencer(container, { instrument, scope, props = {} }) {
 
   function onSettingsChange(key) {
     if (key === 'steps') { page = Math.min(page, settings.steps / PAGE - 1); selected = Math.min(selected, settings.steps - 1); }
-    if (key === 'pattern' || key === 'mode') { releaseAll(); if (playing && key === 'mode') liveFinish(); }
+    if (key === 'pattern' || key === 'mode' || key === 'steps') { releaseAll(); if (playing && key === 'mode') liveFinish(); }
     save();
     renderAll();
   }
@@ -222,6 +222,7 @@ export function mountSequencer(container, { instrument, scope, props = {} }) {
       }, CHORD_WINDOW_MS);
     } else {
       toggleKeyNote(pattern(), selected, midi);
+      if (playing) releaseAll(); // a removed note would lose its note off and keep sounding
     }
     save();
     refreshCells();

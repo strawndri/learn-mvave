@@ -10,7 +10,11 @@ import { setMode, state } from './performance.js';
  * widgets listen for it.
  */
 
-const toggle = (group) => () => setMode(group, { on: !state[group].on });
+// Like on the keyboard: while Latch is on, ARP and NOTE REPEAT do not turn off. Turn Latch off first.
+const toggle = (group) => () => {
+  if (state[group].on && state[group].latch) return;
+  setMode(group, { on: !state[group].on });
+};
 const shiftOctave = (step) => () => setMode('octave', state.octave + step);
 const switchBank = (bank) => () => setMode('banks', { [bank]: state.banks[bank] ? 0 : 1 });
 
