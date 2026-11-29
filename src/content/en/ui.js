@@ -140,11 +140,32 @@ export const UI = {
 
   freePlay: {
     title: 'Playground',
-    intro: (name) => `Play whatever you like. The keyboard answers to the mouse, the computer keyboard and your ${name}.`,
-    tabs: {
-      metronome: 'metronome', scales: 'scales', monitor: 'MIDI keyboard test', arp: 'arpeggiator', scaleChord: 'scale and chord',
-      repeat: 'note repeat', sequencer: 'sequencer', sounds: 'built-in sounds', settings: 'octave and settings',
+    intro: (name) => `Play anything with the mouse, the computer keys (A to K) or your ${name}. Pick a tool below.`,
+    menuLabel: 'Tools',
+    groups: { practice: 'Practice', keyboard: 'Keyboard functions', music: 'Make music', check: 'Check' },
+    /** [name, one line about what it is for] */
+    tools: {
+      metronome: ['Metronome', 'Keep a steady beat'],
+      scales: ['Scales', 'See and hear any scale'],
+      arp: ['Arpeggiator', 'Hold a chord, hear it one note at a time'],
+      scaleChord: ['Scale and chord', 'No wrong notes, or a chord on one key'],
+      repeat: ['Note repeat', 'Hold a pad, it repeats in time'],
+      settings: ['Octave and settings', 'Octave, transpose, velocity, banks'],
+      sounds: ['Built-in sounds', 'Patches, PARA and FX of the SMK-37 Pro'],
+      sequencer: ['Sequencer', 'Make a loop of drums or notes'],
+      monitor: ['MIDI keyboard test', 'See what your keyboard sends'],
     },
+  },
+
+  recorder: {
+    record: 'Record',
+    stop: 'Stop',
+    takeName: (number, length) => `Take ${number} · ${length}`,
+    download: 'Download',
+    remove: 'Delete',
+    hint: 'Records everything you hear on this site.',
+    kept: 'Takes stay here until you reload the page. Download the ones you want to keep.',
+    unsupported: 'This browser cannot record audio. Try Chrome, Edge or Firefox.',
   },
 
   staff: { label: 'Musical staff' },
