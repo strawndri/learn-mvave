@@ -33,6 +33,8 @@ const PARTIALS = [
 ];
 
 let context = null;
+let compressor = null; // last node before the speakers: the recorder listens here
+let recordingDestination = null;
 let masterGain = null;
 let vibratoGain = null; // depth of the shared vibrato LFO
 let volume = 0.7;
@@ -76,7 +78,7 @@ export function getAudioContext() {
     context = new AudioContextClass();
     masterGain = context.createGain();
     masterGain.gain.value = volume * MASTER_SCALE;
-    const compressor = context.createDynamicsCompressor();
+    compressor = context.createDynamicsCompressor();
     buildFxChain(context, masterGain, compressor);
     compressor.connect(context.destination);
     fmBus = context.createGain();
@@ -185,6 +187,20 @@ function applyFx() {
     stage.dry.gain.setTargetAtTime(dry, now, 0.02);
     stage.wet.gain.setTargetAtTime(wet, now, 0.02);
   }
+}
+
+/**
+ * A MediaStream with everything the app plays (keys, pads, built-in sounds, metronome),
+ * exactly as it goes to the speakers. Null when the browser cannot record audio.
+ */
+export function getRecordingStream() {
+  const ctx = getAudioContext();
+  if (!ctx || !ctx.createMediaStreamDestination) return null;
+  if (!recordingDestination) {
+    recordingDestination = ctx.createMediaStreamDestination();
+    compressor.connect(recordingDestination);
+  }
+  return recordingDestination.stream;
 }
 
 export function setMasterVolume(value) {
