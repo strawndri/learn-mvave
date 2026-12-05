@@ -8,7 +8,7 @@ export const UI = {
   brand: 'learn-mvave',
   meta: { description: 'Aprenda a tocar teclado do zero com o M-VAVE SMK-37 ou SMK-25.' },
 
-  nav: { label: 'Principal', home: 'início', lessons: 'lições', songs: 'músicas', free: 'prática livre', manual: 'manual', references: 'referências' },
+  nav: { label: 'Principal', home: 'início', lessons: 'lições', free: 'playground' },
 
   /** Words that change with the keyboard picked on the home page ({device}, {keys} and {usb} in lesson text). */
   devices: {
@@ -19,17 +19,17 @@ export const UI = {
   header: {
     energy: 'energia',
     level: (level) => `nível ${level}`,
-    notation: (mode) => `notas: ${mode === 'solfege' ? 'Do Re Mi' : 'C D E'}`,
-    notationHint: 'Trocar entre C D E e Do Re Mi',
-    device: (name) => `teclado: ${name}`,
-    deviceHint: 'Trocar de teclado na página inicial',
+    settings: 'ajustes',
+    keyboard: 'teclado',
+    notes: 'notas',
+    language: 'idioma',
     volume: 'volume',
-    language: 'idioma: português',
     languageHint: 'Switch to English (inglês)',
   },
 
   midi: {
     connect: 'Conectar teclado',
+    on: 'teclado conectado',
     connected: (name) => `conectado: ${name}`,
     noDevice: 'nenhum teclado',
     unsupported: 'MIDI indisponível',
@@ -42,11 +42,11 @@ export const UI = {
     denied: 'O MIDI foi bloqueado. Clique no cadeado ao lado do endereço, permita MIDI e recarregue a página.',
     noDevice: 'Nenhum teclado encontrado. Confira o cabo USB e se o teclado está ligado.',
     noAudio: 'Este navegador não toca som. Use o Chrome, o Edge ou o Firefox.',
+    audioBlocked: 'O navegador bloqueou o som. Clique em qualquer lugar da página para ligar.',
     close: 'Fechar aviso',
   },
 
   instrument: {
-    title: (name) => `SEU ${name}`,
     groups: { wheels: 'PITCH · MOD', screen: 'TELA', knobs: 'KNOBS', pads: 'PADS', faders: 'FADERS', keys: 'TECLAS' },
     connected: 'teclado conectado',
     notConnected: 'teclado não conectado',
@@ -54,10 +54,11 @@ export const UI = {
     lastPad: 'último pad',
     none: 'nenhuma ainda',
     padNumber: (index) => `pad ${index + 1}`,
+    faderNames: { keys: 'volume das teclas', pads: 'volume dos pads', click: 'volume do metrônomo', master: 'volume geral', cutoff: 'corte (cutoff)', distortion: 'distorção', reverb: 'reverb', delay: 'delay' },
   },
 
   lesson: {
-    label: (title) => title.toUpperCase(),
+    label: (title) => title,
     stepOf: (step, total) => `passo ${step} de ${total}`,
     done: 'Feito >',
     back: '< anterior',
@@ -70,10 +71,13 @@ export const UI = {
     progress: 'progresso da lição',
     stepsCount: (done, total) => `${done} de ${total} passos`,
     taskDone: 'Muito bem!',
+    yourTurn: 'Sua vez',
     stepList: 'Passos da lição',
     notFound: 'Lição não encontrada.',
     taskHint: {
       key: 'Toque a tecla verde.',
+      anyKey: 'Toque qualquer tecla.',
+      note: 'Toque a nota pedida acima.',
       pad: 'Aperte o pad verde.',
       control: 'Mexa no controle.',
       wheel: 'Mexa no pitch ou na modulação.',
@@ -82,14 +86,51 @@ export const UI = {
 
   home: {
     title: 'Aprenda a tocar com o seu M-VAVE',
-    intro: 'Primeiro, diga qual é o seu teclado. As lições, as explicações e o desenho mudam para ele.',
     question: 'Qual é o seu teclado?',
-    pick: (name) => `Este é o meu: ${name}`,
-    picked: 'Seu teclado',
-    start: 'Começar as lições >',
-    resume: 'Continuar as lições >',
-    later: 'Você pode trocar quando quiser, aqui na página inicial.',
-    devices: {
+    about: {
+      title: 'Aprenda a tocar com o seu M-VAVE',
+      body: [
+        'Este site ensina a tocar teclado/controlador com o seu SMK-37 ou SMK-25 ligado ao computador.',
+        'As lições vão em passos pequenos, na ordem certa para o que você já sabe. Explore seu teclado de forma livre pelo playground :)',
+      ],
+      lessons: 'Ir para as lições',
+      playground: 'Abrir o playground',
+    },
+    welcome: {
+      label: 'Boas-vindas',
+      title: 'Oi! Vamos preparar o seu setup?',
+      body: [
+        'A seguir, você responderá algumas perguntas.',
+      ],
+      plan: ['Teclado', 'Conhecimentos', 'Teste de som'],
+      start: 'Começar',
+    },
+    profile: {
+      title: 'Sobre você',
+      intro: 'Quatro perguntas rápidas e um teste de som. Elas só mudam a ordem das lições: nada fica escondido e você pode responder de novo depois.',
+      questions: {
+        played: { label: 'Você já tocou algum instrumento?', options: { none: 'Nunca', little: 'Um pouco', plays: 'Sim, eu toco' } },
+        reads: { label: 'Você sabe ler partitura ou cifra?', options: { no: 'Não', little: 'Um pouco', well: 'Sim, bem' } },
+        theory: { label: 'Você sabe o que são acordes, escalas e timbres?', options: { nothing: 'Nada', basics: 'O básico', well: 'Sim, bem' } },
+        mvave: { label: 'Você já usou um teclado M-VAVE ou outro controlador MIDI?', options: { no: 'Não', yes: 'Sim' } },
+      },
+      progress: 'progresso da configuração',
+      stepOf: (step, total) => `Passo ${step} de ${total}`,
+      back: '< voltar',
+    },
+    sound: {
+      title: 'Teste de som',
+      intro: 'O som sai do seu computador, não do teclado. Clique no botão "tocar três notas" e ajuste o volume.',
+      play: 'Tocar três notas',
+      heard: 'Ouvi, concluir',
+      notHeard: 'Não ouvi nada',
+      tips: [
+        'Aumente o volume aqui em cima e o volume do computador;',
+        'Ligue um fone de ouvido ou uma caixinha, ou confira se a saída certa está escolhida;',
+        'Use o Chrome ou o Edge e clique na página uma vez antes de tocar;',
+        'Confira se a aba não está silenciada.',
+      ],
+    },    devices: {
       smk37: [
         '37 teclas (3 oitavas)',
         'Rodas de pitch e modulação',
@@ -116,9 +157,11 @@ export const UI = {
     startFirst: 'começar a primeira lição',
     continue: 'continuar lição',
     allDone: 'Você terminou todas as lições',
-    allDoneHint: 'Volte a qualquer lição para rever, ou use a prática livre.',
-    freePlay: 'prática livre',
-    minutes: (count) => `cerca de ${count} min`,
+    allDoneHint: 'Volte a qualquer lição para rever, ou use o playground.',
+    freePlay: 'playground',
+    review: 'revisão',
+    reviewHint: 'Você provavelmente já sabe isto. Fica aqui como revisão.',
+    minutes: (count) => `${count} min`,
     steps: (count) => plural(count, 'passo', 'passos'),
     status: { done: 'concluída', current: 'em andamento', open: 'disponível' },
     action: { done: 'rever', current: 'continuar', open: 'começar' },
@@ -133,7 +176,7 @@ export const UI = {
     repeat: 'repetir esta',
     start: (number) => `começar lição ${number}`,
     endTitle: 'Você chegou ao fim da trilha',
-    endHint: 'Use a prática livre e volte às lições quando quiser rever.',
+    endHint: 'Use o playground e volte às lições quando quiser rever.',
     noteLabel: 'anotação',
     noteHint: '(só você vê)',
     notePlaceholder: 'o que foi fácil ou difícil hoje?',
@@ -142,7 +185,7 @@ export const UI = {
   },
 
   freePlay: {
-    title: 'Prática livre',
+    title: 'Playground',
     intro: (name) => `Toque o que quiser com o mouse, com as teclas do computador (A a K) ou com o seu ${name}. Escolha uma ferramenta abaixo.`,
     menuLabel: 'Ferramentas',
     groups: { practice: 'Treino', keyboard: 'Funções do teclado', music: 'Fazer música', check: 'Conferir' },
@@ -208,9 +251,8 @@ export const UI = {
   },
 
   references: {
-    title: 'Referências',
-    intro: 'Material externo usado para explicar os termos e os números deste guia. Os textos das lições foram escritos com as minhas palavras.',
-    open: 'abrir',
+    label: 'fontes',
+    hint: 'Fontes usadas para escrever esta lição',
   },
 
   widgets: {

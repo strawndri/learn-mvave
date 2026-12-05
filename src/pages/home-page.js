@@ -1,56 +1,30 @@
-import { firstUnfinishedLesson, getLessons } from '../app/catalog.js';
+import { firstUnfinishedLesson } from '../app/catalog.js';
 import { navigate } from '../app/router.js';
 import { UI } from '../content/index.js';
-import { isLessonDone } from '../state/progress.js';
-import { getDevice, hasChosenDevice, setDevice } from '../state/settings.js';
-import { DEVICE_IDS, DEVICES } from '../ui/instrument/geometry.js';
-import { createInstrument } from '../ui/instrument/smk37.js';
+import { isOnboarded } from '../state/settings.js';
+import { openOnboarding } from '../ui/onboarding.js';
 import { h } from '../utils/dom.js';
-import { createScope } from '../utils/scope.js';
 
 /**
- * The landing page: the player says which keyboard they have. The lessons, their texts and the
- * drawing follow that choice. Route: #/home. Returns a cleanup function.
+ * The landing page. On the first visit it is only the setup window (keyboard, four questions and
+ * the sound check), which cannot be skipped. After that it is a short page about the site with
+ * the way into the lessons and the playground. Route: #/home.
  */
 export function renderHomePage(container) {
-  const scope = createScope();
-  const chosen = hasChosenDevice() ? getDevice().id : null;
-  const started = getLessons().some((lesson) => isLessonDone(lesson.id));
-
-  const cards = DEVICE_IDS.map((id) => {
-    const device = DEVICES[id];
-    const isPicked = id === chosen;
-    const drawing = h('div', { class: 'home__drawing' });
-    const instrument = createInstrument(drawing, { device, minScale: 0.25 });
-    scope.add(instrument.destroy);
-
-    return h('article', { class: `home__card${isPicked ? ' is-picked' : ''}` },
-      h('div', { class: 'home__card-head' },
-        h('h2', null, device.name),
-        isPicked ? h('span', { class: 'home__badge' }, UI.home.picked) : null),
-      drawing,
-      h('ul', { class: 'home__facts' }, UI.home.devices[id].map((fact) => h('li', null, fact))),
-      h('button', {
-        class: `btn${isPicked ? '' : ' btn--primary'}`, type: 'button', disabled: isPicked,
-        onclick: () => {
-          setDevice(id);
-          navigate(`lesson/${firstUnfinishedLesson()?.id ?? 'start'}`);
-        },
-      }, isPicked ? UI.home.picked : UI.home.pick(device.name)));
-  });
-
-  const next = firstUnfinishedLesson();
-  container.append(h('div', { class: 'home' },
-    h('header', { class: 'home__head' },
-      h('h1', null, UI.home.title),
-      h('p', { class: 'muted' }, UI.home.intro)),
-    h('h2', { class: 'home__question' }, UI.home.question),
-    h('div', { class: 'home__cards' }, cards),
-    chosen
-      ? h('div', { class: 'home__actions' },
-        h('a', { class: 'btn btn--primary btn--big', href: `#/lesson/${next?.id ?? 'start'}` }, started ? UI.home.resume : UI.home.start),
-        h('p', { class: 'muted' }, UI.home.later))
-      : null));
   document.title = UI.brand;
-  return () => scope.dispose();
+  if (!isOnboarded()) {
+    container.replaceChildren(h('div', { class: 'home-wrap' }));
+    openOnboarding({ onClose: () => navigate(`lesson/${firstUnfinishedLesson()?.id ?? 'start'}`) });
+    return;
+  }
+  const A = UI.home.about;
+  const next = firstUnfinishedLesson();
+  container.append(h('div', { class: 'home-wrap' },
+    h('section', { class: 'about' },
+      h('img', { class: 'about__mascot', src: 'assets/alien-head.svg', alt: '' }),
+      h('h1', null, A.title),
+      A.body.map((line) => h('p', null, line)),
+      h('div', { class: 'about__actions' },
+        h('a', { class: 'btn btn--primary btn--big', href: `#/${next ? `lesson/${next.id}` : 'lessons'}` }, A.lessons),
+        h('a', { class: 'btn btn--big', href: '#/free' }, A.playground)))));
 }

@@ -37,7 +37,7 @@ export function renderDonePage(container, [lessonId]) {
         ? [
           h('div', null, h('p', { class: 'muted' }, UI.doneScreen.next), h('p', { class: 'done__next-title' }, next.title)),
           h('div', { class: 'done__buttons' },
-            h('a', { class: 'btn', href: `#/lesson/${lesson.id}` }, UI.doneScreen.repeat),
+            h('a', { class: 'btn', href: `#/lesson/${lesson.id}/1` }, UI.doneScreen.repeat),
             h('a', { class: 'btn btn--primary btn--big', href: `#/lesson/${next.id}` }, UI.doneScreen.start(lessonNumber(next)))),
         ]
         : [

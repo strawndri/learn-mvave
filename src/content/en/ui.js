@@ -8,7 +8,7 @@ export const UI = {
   brand: 'learn-mvave',
   meta: { description: 'Learn to play the keyboard from zero with the M-VAVE SMK-37 or SMK-25.' },
 
-  nav: { label: 'Main', home: 'home', lessons: 'lessons', songs: 'songs', free: 'playground', manual: 'manual', references: 'references' },
+  nav: { label: 'Main', home: 'home', lessons: 'lessons', free: 'playground' },
 
   /** Words that change with the keyboard picked on the home page ({device}, {keys} and {usb} in lesson text). */
   devices: {
@@ -19,17 +19,17 @@ export const UI = {
   header: {
     energy: 'energy',
     level: (level) => `level ${level}`,
-    notation: (mode) => `notes: ${mode === 'solfege' ? 'Do Re Mi' : 'C D E'}`,
-    notationHint: 'Switch between C D E and Do Re Mi',
-    device: (name) => `keyboard: ${name}`,
-    deviceHint: 'Change keyboard on the home page',
+    settings: 'settings',
+    keyboard: 'keyboard',
+    notes: 'notes',
+    language: 'language',
     volume: 'volume',
-    language: 'language: English',
     languageHint: 'Mudar para português (Portuguese)',
   },
 
   midi: {
     connect: 'Connect keyboard',
+    on: 'keyboard connected',
     connected: (name) => `connected: ${name}`,
     noDevice: 'no keyboard',
     unsupported: 'MIDI unavailable',
@@ -42,11 +42,11 @@ export const UI = {
     denied: 'MIDI was blocked. Click the lock next to the address, allow MIDI and reload the page.',
     noDevice: 'No keyboard found. Check the USB cable and that the keyboard is on.',
     noAudio: 'This browser cannot play sound. Use Chrome, Edge or Firefox.',
+    audioBlocked: 'The browser blocked the sound. Click anywhere on the page to turn it on.',
     close: 'Close notice',
   },
 
   instrument: {
-    title: (name) => `YOUR ${name}`,
     groups: { wheels: 'PITCH · MOD', screen: 'SCREEN', knobs: 'KNOBS', pads: 'PADS', faders: 'FADERS', keys: 'KEYS' },
     connected: 'keyboard connected',
     notConnected: 'keyboard not connected',
@@ -54,6 +54,7 @@ export const UI = {
     lastPad: 'last pad',
     none: 'none yet',
     padNumber: (index) => `pad ${index + 1}`,
+    faderNames: { keys: 'keys volume', pads: 'pads volume', click: 'metronome volume', master: 'master volume', cutoff: 'cutoff', distortion: 'distortion', reverb: 'reverb', delay: 'delay' },
   },
 
   lesson: {
@@ -70,10 +71,13 @@ export const UI = {
     progress: 'lesson progress',
     stepsCount: (done, total) => `${done} of ${total} steps`,
     taskDone: 'Well done!',
+    yourTurn: 'Your turn',
     stepList: 'Lesson steps',
     notFound: 'Lesson not found.',
     taskHint: {
       key: 'Play the green key.',
+      anyKey: 'Play any key.',
+      note: 'Play the note asked above.',
       pad: 'Press the green pad.',
       control: 'Move the control.',
       wheel: 'Move the pitch or the modulation.',
@@ -82,13 +86,51 @@ export const UI = {
 
   home: {
     title: 'Learn to play with your M-VAVE',
-    intro: 'First, tell us which keyboard you have. The lessons, the explanations and the drawing change to match it.',
     question: 'Which keyboard do you have?',
-    pick: (name) => `This is mine: ${name}`,
-    picked: 'Your keyboard',
-    start: 'Start the lessons >',
-    resume: 'Continue the lessons >',
-    later: 'You can change it any time, here on the home page.',
+    about: {
+      title: 'Learn to play with your M-VAVE',
+      body: [
+        'This site teaches you to play a keyboard/controller with your SMK-37 or SMK-25 plugged into the computer.',
+        'The lessons go in small steps, in the right order for what you already know. Explore your keyboard freely in the playground :)',
+      ],
+      lessons: 'Go to the lessons',
+      playground: 'Open the playground',
+    },
+    welcome: {
+      label: 'Welcome',
+      title: "Hi! Let's set up your keyboard",
+      body: [
+        'Next, you will answer a few questions.',
+      ],
+      plan: ['Keyboard', 'What you know', 'Sound check'],
+      start: 'Start',
+    },
+    profile: {
+      title: 'About you',
+      intro: 'Four quick questions and a sound check. They only change the order of the lessons: nothing is hidden, and you can answer again later.',
+      questions: {
+        played: { label: 'Have you played an instrument before?', options: { none: 'Never', little: 'A little', plays: 'Yes, I play' } },
+        reads: { label: 'Can you read sheet music or chord charts?', options: { no: 'No', little: 'A little', well: 'Yes, well' } },
+        theory: { label: 'Do you know what chords, scales and timbres are?', options: { nothing: 'Not at all', basics: 'The basics', well: 'Yes, well' } },
+        mvave: { label: 'Have you used an M-VAVE keyboard or another MIDI controller?', options: { no: 'No', yes: 'Yes' } },
+      },
+      progress: 'setup progress',
+      stepOf: (step, total) => `Step ${step} of ${total}`,
+      back: '< back',
+    },
+    sound: {
+      title: 'Sound check',
+      intro: 'The sound comes from your computer, not the keyboard. Click "play three notes" and set the volume.',
+      play: 'Play three notes',
+      heard: 'I heard it, finish',
+      notHeard: 'I heard nothing',
+      tips: [
+        'Raise the volume slider above and the volume of your computer;',
+        'Plug in headphones or a speaker, or check that the right one is selected;',
+        'Use Chrome or Edge, and click the page once before playing;',
+        'Check that the tab is not muted.',
+      ],
+    },
     devices: {
       smk37: [
         '37 keys (3 octaves)',
@@ -118,7 +160,9 @@ export const UI = {
     allDone: 'You finished all the lessons',
     allDoneHint: 'Go back to any lesson to review it, or use the playground.',
     freePlay: 'playground',
-    minutes: (count) => `about ${count} min`,
+    review: 'review',
+    reviewHint: 'You probably know this already. It is here as a review.',
+    minutes: (count) => `${count} min`,
     steps: (count) => plural(count, 'step', 'steps'),
     status: { done: 'done', current: 'in progress', open: 'available' },
     action: { done: 'review', current: 'continue', open: 'start' },
@@ -208,9 +252,8 @@ export const UI = {
   },
 
   references: {
-    title: 'References',
-    intro: 'External material used to explain the terms and numbers in this guide. The lesson texts were written in my own words.',
-    open: 'open',
+    label: 'sources',
+    hint: 'Sources used to write this lesson',
   },
 
   widgets: {

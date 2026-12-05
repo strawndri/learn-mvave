@@ -1,6 +1,7 @@
 import { LESSONS as SOURCE_LESSONS, MODULES } from '../content/index.js';
 import { UI } from '../content/index.js';
-import { getDevice } from '../state/settings.js';
+import { getDevice, getProfile } from '../state/settings.js';
+import { orderPath } from './path.js';
 import { isLessonDone } from '../state/progress.js';
 
 /**
@@ -11,9 +12,8 @@ import { isLessonDone } from '../state/progress.js';
  * cannot do). Every variant keeps the same number of steps, so saved progress still matches.
  * Text can use {device}, {keys} and {usb}; they are filled from the `devices` words in ui.js.
  * A lesson with `devices: ['smk37']` only shows on those keyboards (for a feature the other one lacks).
+ * `getLessons` and `getModules` also follow the player's profile (see path.js): same lessons, another order.
  */
-
-export { MODULES };
 
 const TEXT_FIELDS = ['title', 'body', 'hint'];
 
@@ -42,21 +42,34 @@ export function lessonsFor(deviceId) {
 }
 
 const cache = new Map();
-/** The lesson list for the keyboard picked in the header. */
-export function getLessons() {
+/** The lessons, modules and review marks for the keyboard and the profile of the player. */
+function currentPath() {
   const { id } = getDevice();
-  if (!cache.has(id)) cache.set(id, lessonsFor(id));
-  return cache.get(id);
+  const profile = getProfile();
+  const key = `${id}|${JSON.stringify(profile)}`;
+  if (!cache.has(key)) {
+    const all = lessonsFor(id);
+    cache.set(key, { ...orderPath(all, MODULES, profile), all });
+  }
+  return cache.get(key);
 }
+
+/** The lesson list for the keyboard picked in the header, in the player's order. */
+export const getLessons = () => currentPath().lessons;
+/** The modules in the player's order. */
+export const getModules = () => currentPath().modules;
+/** True for a lesson the player probably knows already (still open, marked as a review). */
+export const isReview = (lesson) => currentPath().review.has(lesson.id);
 
 const indexOf = (lesson) => getLessons().findIndex((item) => item.id === lesson.id);
 
-export const findLesson = (id) => getLessons().find((lesson) => lesson.id === id);
+/** A lesson by id. One hidden on this level (the introduction) still opens from its address. */
+export const findLesson = (id) => getLessons().find((lesson) => lesson.id === id) ?? currentPath().all.find((lesson) => lesson.id === id);
 export const lessonNumber = (lesson) => indexOf(lesson) + 1;
 export const moduleOf = (lesson) => MODULES.find((module) => module.id === lesson.module);
 export const lessonsInModule = (module) => getLessons().filter((lesson) => lesson.module === module.id);
-export const nextLesson = (lesson) => getLessons()[indexOf(lesson) + 1];
-export const previousLesson = (lesson) => getLessons()[indexOf(lesson) - 1];
+export const nextLesson = (lesson) => (indexOf(lesson) < 0 ? undefined : getLessons()[indexOf(lesson) + 1]);
+export const previousLesson = (lesson) => (indexOf(lesson) < 0 ? undefined : getLessons()[indexOf(lesson) - 1]);
 
 /** The first lesson the player has not finished, or undefined when everything is done. */
 export const firstUnfinishedLesson = () => getLessons().find((lesson) => !isLessonDone(lesson.id));

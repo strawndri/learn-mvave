@@ -21,14 +21,20 @@ export function replaceRoute(path) {
 
 /**
  * @param {{ routes: Record<string, (container: HTMLElement, params: string[]) => (() => void) | void>,
- *           fallback: string, container: HTMLElement }} options
+ *           fallback: string, container: HTMLElement, isLocked?: () => boolean }} options
+ * While `isLocked()` is true only the fallback page opens.
  * A route function renders into `container` and may return a function that cleans up when the page is left.
  */
-export function startRouter({ routes, fallback, container }) {
+export function startRouter({ routes, fallback, container, isLocked = () => false }) {
   let leavePage = null;
 
   function render() {
-    const [name = fallback, ...params] = parseHash();
+    let [name = fallback, ...params] = parseHash();
+    if (isLocked() && name !== fallback) {
+      replaceRoute(fallback);
+      name = fallback;
+      params = [];
+    }
     const routeName = routes[name] ? name : fallback;
     leavePage?.();
     container.replaceChildren();

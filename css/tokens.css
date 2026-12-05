@@ -23,5 +23,6 @@
   --font: Poppins, Verdana, system-ui, sans-serif;
   --radius: 10px;
   --radius-lg: 14px;
-  --header-height: 72px;
+  --header-height: 72px; /* kept in sync with the real height of everything above the page by main.js */
+  --header-min: 72px;
 }

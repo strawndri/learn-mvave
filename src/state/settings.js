@@ -1,3 +1,4 @@
+import { QUESTION_IDS } from '../app/path.js';
 import { LANGUAGE } from '../i18n/language.js';
 import { setMasterVolume } from '../audio/synth.js';
 import { setNotation } from '../theory/notes.js';
@@ -12,6 +13,8 @@ const settings = {
   volume: readStored('volume', 0.7),
   device: readStored('device', DEFAULT_DEVICE), // 'smk37' | 'smk25'
 };
+settings.profile = readStored('profile', null); // answers of the home page questions, or null
+settings.soundChecked = readStored('soundChecked', false);
 if (!(settings.device in DEVICES)) settings.device = DEFAULT_DEVICE;
 if (settings.notation === 'pt') settings.notation = 'solfege'; // saved by the Portuguese version of the site
 
@@ -43,7 +46,33 @@ export function changeVolume(value) {
 export function setDevice(id) {
   if (!(id in DEVICES)) return;
   writeStored('device', id); // also when it is the same: it marks the choice as made
+  events.emit('onboarding:change');
   if (id === settings.device) return;
   settings.device = id;
   events.emit('device:change', DEVICES[id]);
 }
+
+export const getProfile = () => settings.profile;
+
+/** Save one answer of the home page questions (the profile starts empty). */
+export function setAnswer(question, value) {
+  settings.profile = { ...settings.profile, [question]: value };
+  writeStored('profile', settings.profile);
+  events.emit('profile:change');
+  events.emit('onboarding:change');
+}
+
+export const hasSoundChecked = () => settings.soundChecked;
+
+export function setSoundChecked(value) {
+  settings.soundChecked = value;
+  writeStored('soundChecked', value);
+}
+
+/**
+ * False until the player has picked a keyboard and answered the four questions (done once, in the
+ * setup window). Until then only the home page opens. Progress already saved does not count:
+ * anyone who never answered is asked once too.
+ */
+export const isOnboarded = () =>
+  hasChosenDevice() && QUESTION_IDS.every((id) => Boolean(settings.profile?.[id]));

@@ -44,7 +44,7 @@ export function renderFreePlayPage(container, [toolParam]) {
         h('h3', null, groupName),
         inGroup.map((tool) => {
           const [name, hint] = UI.freePlay.tools[tool.id];
-          const item = h('button', { class: 'play__item', type: 'button', onclick: () => showTool(tool.id) },
+          const item = h('button', { class: 'play__item', type: 'button', title: hint, onclick: () => showTool(tool.id) },
             h('b', null, name), h('small', null, hint));
           menuButtons.set(tool.id, item);
           return item;
