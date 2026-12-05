@@ -3,6 +3,8 @@ import { events } from '../utils/events.js';
 import { FIRST_PAD_NOTE, PAD_COUNT, pressNote, pressPad, releaseNote, releasePad } from './note-input.js';
 import { getDevice } from '../state/settings.js';
 import './faders.js'; // the faders become a mixer, also when no drawing is on screen
+import './learn-targets.js'; // every setting can be learned by a knob, fader or pad
+import { handleLearnMessage } from './midi-learn.js';
 
 /**
  * Web MIDI: connect to the keyboard and turn its messages into app events.
@@ -183,6 +185,12 @@ function handleMessage(message) {
 
   const isNoteOn = command === STATUS.NOTE_ON && data2 > 0;
   const isNoteOff = command === STATUS.NOTE_OFF || (command === STATUS.NOTE_ON && data2 === 0);
+
+  // MIDI learn goes first: a pad or a CC bound to a setting changes that setting instead of
+  // playing or moving its usual thing. Keys are never learned, so notes always play.
+  const padNote = (isNoteOn || isNoteOff) && channel === DRUM_CHANNEL;
+  if (padNote && handleLearnMessage({ kind: isNoteOn ? 'note' : 'noteoff', channel, number: data1, value: data2 })) return;
+  if (command === STATUS.CONTROL_CHANGE && handleLearnMessage({ kind: 'cc', channel, number: data1, value: data2 })) return;
 
   if (isNoteOn) {
     if (channel === DRUM_CHANNEL) {
