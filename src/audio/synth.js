@@ -1,5 +1,6 @@
 import { BANK_IDS, BANKS, getPatch } from '../content/index.js';
 import { events } from '../utils/events.js';
+import { playDrumNote } from './drums.js';
 import { createFmVoice } from './fm.js';
 
 /**
@@ -13,14 +14,18 @@ import { createFmVoice } from './fm.js';
  * everything the app plays.
  *
  * Signal path:
- *   piano, drums, click ─┐
- *   FM voices → fmBus ───┴→ masterGain → expressionGain → [lowpass] → distortion
+ *   piano ──────────────┐
+ *   FM voices → fmBus ──┴→ keysBus ─┐
+ *   drums ────────────────→ padsBus ─┼→ masterGain → expressionGain → [lowpass] → distortion
+ *   metronome click ──────→ clickBus ┘
  *     → delay → reverb → compressor → speakers
+ * The buses are the mixer the faders move (see `setMix` and `input/faders.js`).
  * Each effect has a dry and a wet path; at the default values the wet paths are silent
  * and the lowpass is bypassed, so the sound is the same as without the chain.
  */
 
 const MASTER_SCALE = 1.2;
+const BLOCKED_CHECK_MS = 300; // how long `resume()` gets before the audio counts as blocked
 const VIBRATO_RATE_HZ = 5.5;
 const MAX_VIBRATO_CENTS = 45;
 
@@ -31,6 +36,18 @@ const PARTIALS = [
   { type: 'sine', multiple: 1, gain: 0.35, detune: 6 },
   { type: 'sine', multiple: 3, gain: 0.05, detune: 0 },
 ];
+// Low notes add these overtones, faded in below middle C. A real piano's bass is mostly overtones;
+// without them the low octaves are a deep hum that laptop and phone speakers barely play.
+const LOW_PARTIALS = [
+  { type: 'sine', multiple: 2, gain: 0.2, detune: 0 },
+  { type: 'sine', multiple: 3, gain: 0.34, detune: 0 },
+  { type: 'sine', multiple: 4, gain: 0.28, detune: 0 },
+  { type: 'sine', multiple: 5, gain: 0.22, detune: 0 },
+  { type: 'sine', multiple: 6, gain: 0.16, detune: 0 },
+  { type: 'sine', multiple: 8, gain: 0.1, detune: 0 },
+];
+const MIDDLE_C = 60;
+const lowness = (midi) => Math.sqrt(Math.max(0, Math.min(1, (MIDDLE_C - midi) / 36))); // 0 from C4 up, 1 at C1
 
 let context = null;
 let compressor = null; // last node before the speakers: the recorder listens here
@@ -45,6 +62,13 @@ let expression = 1;
 let fmBus = null; // volume of the internal sound (PARA volume)
 let expressionGain = null;
 let fx = null; // the effect nodes, see buildFxChain
+let buses = null; // { keys, pads, click }: one gain per part of the mixer
+
+/** The mixer, all 0..1 like a fader. MIX_UNITY is the fader spot that leaves the level as it was. */
+const MIX_UNITY = 0.8;
+const mix = { keys: MIX_UNITY, pads: MIX_UNITY, click: MIX_UNITY, master: MIX_UNITY };
+const faderGain = (value) => (value / MIX_UNITY) ** 2; // squared, so the fader feels even to the ear
+const masterLevel = () => volume * MASTER_SCALE * faderGain(mix.master);
 
 const MIN_CUTOFF_HZ = 150;
 const MAX_CUTOFF_HZ = 18000;
@@ -77,13 +101,19 @@ export function getAudioContext() {
     }
     context = new AudioContextClass();
     masterGain = context.createGain();
-    masterGain.gain.value = volume * MASTER_SCALE;
+    masterGain.gain.value = masterLevel();
+    buses = {};
+    for (const part of ['keys', 'pads', 'click']) {
+      buses[part] = context.createGain();
+      buses[part].gain.value = faderGain(mix[part]);
+      buses[part].connect(masterGain);
+    }
     compressor = context.createDynamicsCompressor();
     buildFxChain(context, masterGain, compressor);
     compressor.connect(context.destination);
     fmBus = context.createGain();
     fmBus.gain.value = sound.para.volume;
-    fmBus.connect(masterGain);
+    fmBus.connect(buses.keys);
 
     const lfo = context.createOscillator();
     lfo.frequency.value = VIBRATO_RATE_HZ;
@@ -91,8 +121,14 @@ export function getAudioContext() {
     vibratoGain.gain.value = 0;
     lfo.connect(vibratoGain);
     lfo.start();
+    // The browser blocks audio until a click or a key press. A note from the MIDI keyboard does
+    // not count, so tell the page (notices.js shows a message) and say when it plays again.
+    context.addEventListener('statechange', () => { if (context.state === 'running') events.emit('audio:running'); });
   }
-  if (context.state === 'suspended') context.resume();
+  if (context.state === 'suspended') {
+    context.resume();
+    setTimeout(() => { if (context.state === 'suspended') events.emit('audio:blocked'); }, BLOCKED_CHECK_MS);
+  }
   return context;
 }
 
@@ -205,8 +241,21 @@ export function getRecordingStream() {
 
 export function setMasterVolume(value) {
   volume = value;
-  if (masterGain) masterGain.gain.value = volume * MASTER_SCALE;
+  if (masterGain) masterGain.gain.value = masterLevel();
 }
+
+/** Move the mixer: { keys, pads, click, master }, each 0..1 (MIX_UNITY = normal level). */
+export function setMix(values) {
+  for (const part of Object.keys(mix)) if (values[part] !== undefined) mix[part] = clamp01(values[part]);
+  if (context) {
+    const now = context.currentTime;
+    for (const part of Object.keys(buses)) buses[part].gain.setTargetAtTime(faderGain(mix[part]), now, 0.02);
+    masterGain.gain.setTargetAtTime(masterLevel(), now, 0.02);
+  }
+  events.emit('sound:change');
+}
+
+export const getMix = () => ({ ...mix });
 
 export const getMasterVolume = () => volume;
 
@@ -353,13 +402,17 @@ export function noteOn(midi, velocity = 96) {
 
   const filter = ctx.createBiquadFilter();
   filter.type = 'lowpass';
-  filter.frequency.value = Math.min(14000, frequency * (3 + loudness * 12));
+  const low = lowness(midi);
+  // The filter follows the note, but never closes below a floor that rises for low notes, so
+  // their overtones get through.
+  filter.frequency.value = Math.min(14000, Math.max(frequency * (3 + loudness * 12), 600 + low * 2400));
   filter.Q.value = 0.2;
   const gain = ctx.createGain();
   filter.connect(gain);
-  gain.connect(masterGain);
+  gain.connect(buses.keys);
 
-  const partials = PARTIALS.map(({ type, multiple, gain: partialGain, detune }) => {
+  const layers = [...PARTIALS, ...(low ? LOW_PARTIALS.map((partial) => ({ ...partial, gain: partial.gain * low })) : [])];
+  const partials = layers.map(({ type, multiple, gain: partialGain, detune }) => {
     const oscillator = ctx.createOscillator();
     oscillator.type = type;
     oscillator.frequency.value = frequency * multiple;
@@ -416,46 +469,11 @@ export function setModulation(amount) {
   if (context) vibratoGain.gain.setTargetAtTime(amount * MAX_VIBRATO_CENTS, context.currentTime, 0.03);
 }
 
-const HI_HAT_NOTES = [42, 44, 46, 49, 51];
-const KICK_NOTES = [35, 36];
-
-/** Play a General MIDI drum note: a kick, a hi-hat or a snare-like noise burst. */
+/** Play a General MIDI drum note (36 to 51 are the pads); each note has its own sound, see `drums.js`. */
 export function playDrum(note, velocity = 100) {
   const ctx = getAudioContext();
   if (!ctx) return;
-  const now = ctx.currentTime;
-  const level = 0.15 + (velocity / 127) * 0.6;
-  const gain = ctx.createGain();
-  gain.connect(masterGain);
-
-  if (KICK_NOTES.includes(note)) {
-    const oscillator = ctx.createOscillator();
-    oscillator.frequency.setValueAtTime(150, now);
-    oscillator.frequency.exponentialRampToValueAtTime(45, now + 0.15);
-    gain.gain.setValueAtTime(level, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
-    oscillator.connect(gain);
-    oscillator.start(now);
-    oscillator.stop(now + 0.32);
-    return;
-  }
-
-  const isHat = HI_HAT_NOTES.includes(note);
-  const seconds = isHat ? 0.07 : 0.2;
-  const noise = ctx.createBufferSource();
-  const buffer = ctx.createBuffer(1, ctx.sampleRate * 0.25, ctx.sampleRate);
-  const samples = buffer.getChannelData(0);
-  for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
-  noise.buffer = buffer;
-  const filter = ctx.createBiquadFilter();
-  filter.type = isHat ? 'highpass' : 'bandpass';
-  filter.frequency.value = isHat ? 7000 : 1800;
-  gain.gain.setValueAtTime(level * 0.8, now);
-  gain.gain.exponentialRampToValueAtTime(0.001, now + seconds);
-  noise.connect(filter);
-  filter.connect(gain);
-  noise.start(now);
-  noise.stop(now + seconds + 0.02);
+  playDrumNote(ctx, buses.pads, note, 0.15 + (velocity / 127) * 0.6);
 }
 
 /** Schedule one metronome click at an AudioContext time. The first beat of a bar gets a higher pitch. */
@@ -470,7 +488,7 @@ export function scheduleClick(time, accent) {
   gain.gain.exponentialRampToValueAtTime(0.35, time + 0.002);
   gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.045);
   oscillator.connect(gain);
-  gain.connect(masterGain);
+  gain.connect(buses.click);
   oscillator.start(time);
   oscillator.stop(time + 0.06);
 }
