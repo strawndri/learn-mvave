@@ -1,7 +1,7 @@
 import { algorithmTopology } from '../audio/fm.js';
 import * as synth from '../audio/synth.js';
-import { BANKS } from '../content/en/patches.js';
-import { SOUND_LAB_TEXT as T } from '../content/en/sound-lab-text.js';
+import { BANKS } from '../content/index.js';
+import { SOUND_LAB_TEXT as T } from '../content/index.js';
 import { button } from '../ui/components.js';
 import { h } from '../utils/dom.js';
 

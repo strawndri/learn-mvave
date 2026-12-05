@@ -1,4 +1,5 @@
-import { UI } from '../content/en/ui.js';
+import { UI } from '../content/index.js';
+import { LANGUAGE, setLanguage } from '../i18n/language.js';
 import { connectMidi, getMidiState } from '../input/midi-input.js';
 import { changeVolume, getDevice, getNotation, getVolume, toggleNotation } from '../state/settings.js';
 import { getEnergy, getLevel } from '../state/progress.js';
@@ -31,6 +32,10 @@ export function createHeader() {
   const level = h('span', { class: 'header__level' });
   const connectButton = h('button', { class: 'chip', type: 'button', onclick: connectMidi });
   const notationButton = h('button', { class: 'chip', type: 'button', title: UI.header.notationHint, onclick: toggleNotation });
+  const languageButton = h('button', {
+    class: 'chip', type: 'button', title: UI.header.languageHint,
+    onclick: () => setLanguage(LANGUAGE === 'en' ? 'pt-BR' : 'en'),
+  }, UI.header.language);
   const deviceButton = h('a', { class: 'chip chip--link', href: '#/home', title: UI.header.deviceHint });
   const volume = h('input', {
     type: 'range', min: 0, max: 1, step: 0.05, value: getVolume(), 'aria-label': UI.header.volume,
@@ -80,6 +85,6 @@ export function createHeader() {
     h('a', { class: 'header__brand', href: '#/home' }, UI.brand),
     h('nav', { class: 'header__nav', 'aria-label': UI.nav.label }, links),
     h('div', { class: 'header__tools' },
-      energy, level, connectButton, deviceButton, notationButton,
+      energy, level, connectButton, deviceButton, notationButton, languageButton,
       h('label', { class: 'header__volume' }, `${UI.header.volume} `, volume)));
 }

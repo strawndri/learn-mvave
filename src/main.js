@@ -1,3 +1,4 @@
+import { UI } from './content/index.js';
 import { createBackground } from './app/background.js';
 import { createHeader } from './app/header.js';
 import { createNotices } from './app/notices.js';
@@ -18,6 +19,7 @@ import { events } from './utils/events.js';
 
 /** Start the app: apply saved settings, build the shell and show the page of the current address. */
 
+document.querySelector('meta[name="description"]')?.setAttribute('content', UI.meta.description);
 initSettings();
 installComputerKeyboard();
 

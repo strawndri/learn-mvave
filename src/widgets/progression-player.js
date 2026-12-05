@@ -1,6 +1,6 @@
 import { playSequence } from '../audio/sequencer.js';
-import { PROGRESSIONS } from '../content/en/progressions.js';
-import { UI } from '../content/en/ui.js';
+import { PROGRESSIONS } from '../content/index.js';
+import { UI } from '../content/index.js';
 import { getDevice } from '../state/settings.js';
 import { ROOT_NOTES } from '../theory/notes.js';
 import { buildProgression } from '../theory/progressions.js';

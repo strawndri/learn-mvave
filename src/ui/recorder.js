@@ -1,5 +1,5 @@
 import { canRecord, extensionFor, formatDuration, startRecording } from '../audio/recorder.js';
-import { UI } from '../content/en/ui.js';
+import { UI } from '../content/index.js';
 import { h } from '../utils/dom.js';
 
 /**

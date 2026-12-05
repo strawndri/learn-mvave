@@ -1,4 +1,4 @@
-import { UI } from '../content/en/ui.js';
+import { UI } from '../content/index.js';
 import { getMidiState } from '../input/midi-input.js';
 import { midiNoteName } from '../theory/notes.js';
 import { getDevice } from '../state/settings.js';

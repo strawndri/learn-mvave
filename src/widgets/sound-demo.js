@@ -1,5 +1,5 @@
 import * as synth from '../audio/synth.js';
-import { UI } from '../content/en/ui.js';
+import { UI } from '../content/index.js';
 import { button } from '../ui/components.js';
 import { h } from '../utils/dom.js';
 

@@ -1,5 +1,5 @@
 import * as synth from '../audio/synth.js';
-import { SEQUENCER_TEXT as T } from '../content/en/sequencer-text.js';
+import { SEQUENCER_TEXT as T } from '../content/index.js';
 import { RATES, state, stepMs } from '../modes/performance.js';
 import {
   PATTERN_SLOTS, TICKS_PER_QUARTER, TRACKS, addKeyNote, buildTimeline, clearPattern, eventsBetween,

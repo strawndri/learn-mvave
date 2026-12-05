@@ -1,5 +1,5 @@
-import { GLOSSARY } from '../content/en/glossary.js';
-import { UI } from '../content/en/ui.js';
+import { GLOSSARY } from '../content/index.js';
+import { UI } from '../content/index.js';
 import { h } from '../utils/dom.js';
 
 /** A searchable list of music terms. */

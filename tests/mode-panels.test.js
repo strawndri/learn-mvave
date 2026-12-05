@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { MODE_PANELS } from '../src/content/en/mode-panels-text.js';
+import { MODE_PANELS } from '../src/content/index.js';
 import { ARP_MODES, CHORD_QUALITIES, CHORD_TYPES, SCALE_TYPES } from '../src/modes/performance.js';
 import { TAP_RESET_MS, addTap } from '../src/modes/tap-tempo.js';
 

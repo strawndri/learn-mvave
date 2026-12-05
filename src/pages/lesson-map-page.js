@@ -1,7 +1,7 @@
 import {
   MODULES, firstUnfinishedLesson, getLessons, lessonNumber, lessonStatus, lessonsInModule,
 } from '../app/catalog.js';
-import { UI } from '../content/en/ui.js';
+import { UI } from '../content/index.js';
 import { isLessonDone } from '../state/progress.js';
 import { segmentedBar } from '../ui/components.js';
 import { h } from '../utils/dom.js';

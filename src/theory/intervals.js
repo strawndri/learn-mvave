@@ -1,4 +1,4 @@
-import { INTERVAL_TEXT } from '../content/en/music-terms.js';
+import { INTERVAL_TEXT } from '../content/index.js';
 
 /**
  * Intervals from a unison (0 semitones) to an octave (12).

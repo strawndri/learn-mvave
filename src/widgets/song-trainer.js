@@ -1,6 +1,6 @@
 import { playSequence } from '../audio/sequencer.js';
-import { SONGS } from '../content/en/songs.js';
-import { UI } from '../content/en/ui.js';
+import { SONGS } from '../content/index.js';
+import { UI } from '../content/index.js';
 import { getDevice } from '../state/settings.js';
 import { midiNoteName, pitchClassOf } from '../theory/notes.js';
 import { parseSong } from '../theory/songs.js';

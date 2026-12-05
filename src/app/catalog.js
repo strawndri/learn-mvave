@@ -1,5 +1,5 @@
-import { LESSONS as SOURCE_LESSONS, MODULES } from '../content/en/lessons/index.js';
-import { UI } from '../content/en/ui.js';
+import { LESSONS as SOURCE_LESSONS, MODULES } from '../content/index.js';
+import { UI } from '../content/index.js';
 import { getDevice } from '../state/settings.js';
 import { isLessonDone } from '../state/progress.js';
 

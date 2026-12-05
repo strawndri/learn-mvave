@@ -1,5 +1,5 @@
 import { replaceRoute } from '../app/router.js';
-import { UI } from '../content/en/ui.js';
+import { UI } from '../content/index.js';
 import { getDevice } from '../state/settings.js';
 import { createRecorder } from '../ui/recorder.js';
 import { h } from '../utils/dom.js';

@@ -1,4 +1,4 @@
-import { UI } from '../content/en/ui.js';
+import { UI } from '../content/index.js';
 import { NATURAL_PITCH_CLASSES, isBlackKey, midiNoteName } from '../theory/notes.js';
 import { svg } from '../utils/dom.js';
 

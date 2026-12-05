@@ -1,5 +1,5 @@
-import { STUDY_PLAN } from '../content/en/study-plan.js';
-import { UI } from '../content/en/ui.js';
+import { STUDY_PLAN } from '../content/index.js';
+import { UI } from '../content/index.js';
 import { h } from '../utils/dom.js';
 import { readStored, writeStored } from '../utils/storage.js';
 

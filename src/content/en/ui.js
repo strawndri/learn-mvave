@@ -6,6 +6,7 @@ const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
 
 export const UI = {
   brand: 'learn-mvave',
+  meta: { description: 'Learn to play the keyboard from zero with the M-VAVE SMK-37 or SMK-25.' },
 
   nav: { label: 'Main', home: 'home', lessons: 'lessons', songs: 'songs', free: 'playground', manual: 'manual', references: 'references' },
 
@@ -23,6 +24,8 @@ export const UI = {
     device: (name) => `keyboard: ${name}`,
     deviceHint: 'Change keyboard on the home page',
     volume: 'volume',
+    language: 'language: English',
+    languageHint: 'Mudar para português (Portuguese)',
   },
 
   midi: {
@@ -56,7 +59,7 @@ export const UI = {
   lesson: {
     label: (title) => title.toUpperCase(),
     stepOf: (step, total) => `step ${step} of ${total}`,
-    done: 'Feito >',
+    done: 'Done >',
     back: '< back',
     finish: 'Finish lesson >',
     summary: 'See summary >',

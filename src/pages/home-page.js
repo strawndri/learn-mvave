@@ -1,6 +1,6 @@
 import { firstUnfinishedLesson, getLessons } from '../app/catalog.js';
 import { navigate } from '../app/router.js';
-import { UI } from '../content/en/ui.js';
+import { UI } from '../content/index.js';
 import { isLessonDone } from '../state/progress.js';
 import { getDevice, hasChosenDevice, setDevice } from '../state/settings.js';
 import { DEVICE_IDS, DEVICES } from '../ui/instrument/geometry.js';

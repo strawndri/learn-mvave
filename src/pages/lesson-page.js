@@ -1,6 +1,6 @@
 import { findLesson } from '../app/catalog.js';
 import { navigate, replaceRoute } from '../app/router.js';
-import { UI } from '../content/en/ui.js';
+import { UI } from '../content/index.js';
 import { stopModes } from '../modes/performance.js';
 import {
   ENERGY_REWARD, completeLesson, completeStep, isLessonDone, isStepDone,

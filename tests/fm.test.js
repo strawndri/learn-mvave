@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ALGORITHMS, TOPOLOGIES, algorithmTopology, velocityToIndexScale } from '../src/audio/fm.js';
-import { BANK_IDS, BANKS, getPatch } from '../src/content/en/patches.js';
+import { BANK_IDS, BANKS, getPatch } from '../src/content/index.js';
 
 const isNumber = (value) => typeof value === 'number' && Number.isFinite(value);
 

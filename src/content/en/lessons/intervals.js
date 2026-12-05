@@ -1,5 +1,8 @@
 // Lesson: Intervals (reference table is built from INTERVALS)
-import { INTERVALS } from '../../../theory/intervals.js';
+import { INTERVAL_TEXT } from '../music-terms.js';
+
+// Built from the language's own table (not from src/theory) so content never imports the facade.
+const INTERVALS = INTERVAL_TEXT.map((text, semitones) => ({ semitones, ...text }));
 
 const referenceRows = INTERVALS.filter(i => i.reference)
   .map(i => `  <tr><td>${i.name} (${i.short})</td><td>${i.reference}</td></tr>`)

@@ -1,3 +1,4 @@
+import { LANGUAGE } from '../i18n/language.js';
 import { setMasterVolume } from '../audio/synth.js';
 import { setNotation } from '../theory/notes.js';
 import { DEFAULT_DEVICE, DEVICES } from '../ui/instrument/geometry.js';
@@ -7,7 +8,7 @@ import { readStored, writeStored } from '../utils/storage.js';
 /** User preferences that survive a reload: note naming, volume and which keyboard is drawn. */
 
 const settings = {
-  notation: readStored('notation', 'en'), // 'en' = C D E, 'solfege' = Do Re Mi
+  notation: readStored('notation', LANGUAGE === 'pt-BR' ? 'solfege' : 'en'), // 'en' = C D E, 'solfege' = Do Re Mi (Portuguese starts on Do Re Mi)
   volume: readStored('volume', 0.7),
   device: readStored('device', DEFAULT_DEVICE), // 'smk37' | 'smk25'
 };

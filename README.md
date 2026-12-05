@@ -6,4 +6,6 @@ every feature in the two manuals can be tried in the browser, even without the k
 
 use it online: https://strawndri.github.io/learn-mvave/
 
+the site is in English and Brazilian Portuguese. it follows the browser language, and the language button in the header switches it (the page reloads). texts live in `src/content/en` and `src/content/pt-BR` with the same files and keys; `npm test` fails if a translation is missing. to add a language, copy a folder, translate it and add the code to `LANGUAGES` in `src/i18n/language.js`.
+
 run it locally with `npm start` (a small server that turns off browser caching) and open http://localhost:8000. run the tests with `npm test`.

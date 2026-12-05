@@ -1,4 +1,4 @@
-import { MODE_PANELS as T } from '../content/en/mode-panels-text.js';
+import { MODE_PANELS as T } from '../content/index.js';
 import {
   ARP_MODES, CHORD_QUALITIES, CHORD_TYPES, RATES, SCALE_TYPES, notesFor, resetModes, setMode, state,
 } from '../modes/performance.js';
