@@ -9,6 +9,7 @@ export function createNotices() {
   let warnedAboutAudio = false;
 
   function show(message) {
+    delete banner.dataset.kind;
     if (!message) {
       banner.hidden = true;
       return;
@@ -26,6 +27,14 @@ export function createNotices() {
     else if (status === 'denied') show(UI.notices.denied);
     else if (status === 'ok' && deviceNames.length === 0) show(UI.notices.noDevice);
     else show('');
+  });
+  // The browser blocked the sound (no click yet): ask for one, and hide the message once it plays.
+  events.on('audio:blocked', () => {
+    show(UI.notices.audioBlocked);
+    banner.dataset.kind = 'audio-blocked'; // the text itself is lowercased on screen, so mark it
+  });
+  events.on('audio:running', () => {
+    if (banner.dataset.kind === 'audio-blocked' && !banner.hidden) show('');
   });
   events.on('audio:unavailable', () => {
     if (warnedAboutAudio) return;

@@ -1,11 +1,13 @@
 import * as synth from '../audio/synth.js';
 import { UI } from '../content/index.js';
+import { getDevice } from '../state/settings.js';
 import { midiNoteName } from '../theory/notes.js';
 import { h } from '../utils/dom.js';
 
-const MAX_LOG_ROWS = 14;
+const MAX_LOG_ROWS = 80; // the log scrolls, so a full row of pads fits
 const COMMAND = { NOTE_OFF: 0x80, NOTE_ON: 0x90, POLY_PRESSURE: 0xa0, CONTROL_CHANGE: 0xb0, PROGRAM_CHANGE: 0xc0, CHANNEL_PRESSURE: 0xd0, PITCH_BEND: 0xe0 };
 const DRUM_CHANNEL = 10;
+const FIRST_FADER_CC = 64; // the SMK-37 faders send CC 64-71
 const CONTINUOUS_COMMANDS = [COMMAND.CHANNEL_PRESSURE, COMMAND.POLY_PRESSURE]; // sent many times a second
 
 /** Turn a raw MIDI message into a sentence the player can read. */
@@ -16,12 +18,17 @@ function describeMessage({ data, command, channel }) {
     return channel === DRUM_CHANNEL ? text.pad(data1, data2) : text.noteOn(midiNoteName(data1), data1, data2);
   }
   if (command === COMMAND.NOTE_OFF || command === COMMAND.NOTE_ON) return text.noteOff(midiNoteName(data1), data1);
-  if (command === COMMAND.CONTROL_CHANGE) return text.control(data1, text.controllerNames[data1], data2);
+  if (command === COMMAND.CONTROL_CHANGE) {
+    // On the SMK-37 the faders send CC 64-71 (see midi-input.js), whatever the General MIDI name is.
+    const isFader = getDevice().faders && data1 >= FIRST_FADER_CC && data1 < FIRST_FADER_CC + 8;
+    return text.control(data1, isFader ? `fader ${data1 - FIRST_FADER_CC + 1}` : text.controllerNames[data1], data2);
+  }
   if (command === COMMAND.PITCH_BEND) return text.pitchBend(((data2 << 7) | data1) - 8192);
   if (command === COMMAND.PROGRAM_CHANGE) return text.program(data1);
   if (command === COMMAND.CHANNEL_PRESSURE) return text.channelPressure(data1);
   if (command === COMMAND.POLY_PRESSURE) return text.polyPressure(midiNoteName(data1), data2);
-  return text.other(data.join(' '));
+  // SysEx and other system messages: the raw bytes in hex, the way MIDI tools print them.
+  return text.other(data.map((byte) => byte.toString(16).toUpperCase().padStart(2, '0')).join(' '));
 }
 
 /** Shows what the keyboard sends: note strength, wheels, pedal, knobs and a log of raw messages. */
@@ -39,13 +46,16 @@ export function mountMidiMonitor(container, { scope }) {
 
   scope.on('midi:message', (message) => {
     if (log.firstChild?.classList.contains('muted')) log.replaceChildren();
-    const isContinuous = CONTINUOUS_COMMANDS.includes(message.command);
-    const sentence = `${describeMessage(message)} (${t.channel} ${message.channel})`;
-    if (isContinuous && log.firstChild?.dataset.continuous) {
+    // A moving fader, knob, wheel or pressure sends many messages a second: they share one row.
+    const isControl = message.command === COMMAND.CONTROL_CHANGE;
+    const isContinuous = CONTINUOUS_COMMANDS.includes(message.command) || message.command === COMMAND.PITCH_BEND || isControl;
+    const rowKey = `${message.command}:${message.channel}:${isControl ? message.data[1] : ''}`;
+    const sentence = message.channel ? `${describeMessage(message)} (${t.channel} ${message.channel})` : describeMessage(message);
+    if (isContinuous && log.firstChild?.dataset.continuous === rowKey) {
       log.firstChild.textContent = sentence; // keep one row instead of flooding the log
     } else {
       const row = h('div', { class: 'monitor__row' }, sentence);
-      if (isContinuous) row.dataset.continuous = 'true';
+      if (isContinuous) row.dataset.continuous = rowKey;
       log.prepend(row);
       while (log.children.length > MAX_LOG_ROWS) log.lastChild.remove();
     }

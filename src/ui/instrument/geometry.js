@@ -33,7 +33,6 @@ const SMK37 = {
     slotHeight: 100,
     capWidth: 30,
     capHeight: 18,
-    startValues: [0.55, 0.85, 0.2, 1], // 1 = top of the slot
   },
   buttons: {
     rows: 2, columns: 6, left: 718, top: 150, width: 32, height: 14, stepX: 35, stepY: 19,

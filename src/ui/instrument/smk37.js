@@ -1,4 +1,6 @@
 import { computerKeyFor } from '../../input/computer-keyboard.js';
+import { FADERS, getFaderValue } from '../../input/faders.js';
+import { getOctaveShift } from '../../input/midi-input.js';
 import { pressNote, pressPad, releaseNote, releasePad } from '../../input/note-input.js';
 import * as synth from '../../audio/synth.js';
 import { UI } from '../../content/index.js';
@@ -22,6 +24,7 @@ import { getDevice } from '../../state/settings.js';
  */
 
 const MIN_SCALE = 0.55;
+const SCREEN_FLASH_MS = 1800;
 
 const px = (value) => `${value}px`;
 
@@ -44,15 +47,28 @@ function screenLines(device) {
   if (modes.repeat.on) parts.push(`Repeat ${modes.repeat.rate}`);
   if (modes.scale.on) parts.push(`Scale ${modes.scale.type}`);
   if (modes.chord.on) parts.push(`Chord ${modes.chord.mode === 'key' ? (modes.chord.minor ? 'minor' : 'major') : modes.chord.quality}`);
-  if (modes.octave) parts.push(`Octave ${modes.octave > 0 ? '+' : ''}${modes.octave}`);
+  const octave = modes.octave + getOctaveShift() / 12; // the site's OCTAVE buttons plus the real keyboard's
+  if (octave) parts.push(`Octave ${octave > 0 ? '+' : ''}${octave}`);
   if (modes.transpose) parts.push(`Trans ${modes.transpose > 0 ? '+' : ''}${modes.transpose}`);
   if (!parts.length) return null;
   if (device.screen.lines.length === 1) return [parts.length > 1 ? `${parts.length} on` : parts[0].split(' ')[0]];
   return [parts[0].split(' ')[0], ...parts.slice(0, 4)];
 }
 
+/**
+ * The pad number (0 = note 36) at a spot of the drawing. The real pads come in blocks of 4 columns,
+ * counted like an MPC: the bottom row of a block plays its first 4 notes and the row above the next 4.
+ * On the SMK-37: top row 40-43 and 48-51, bottom row 36-39 and 44-47.
+ */
+const PAD_BLOCK_COLUMNS = 4;
+function padIndexAt(row, column, rows) {
+  const block = Math.floor(column / PAD_BLOCK_COLUMNS);
+  const rowFromBottom = rows - 1 - row;
+  return block * PAD_BLOCK_COLUMNS * rows + rowFromBottom * PAD_BLOCK_COLUMNS + (column % PAD_BLOCK_COLUMNS);
+}
+
 /** options.device: draw this model and ignore the header choice; options.minScale: smallest zoom. */
-export function createInstrument(container, { device: fixedDevice = null, minScale = MIN_SCALE } = {}) {
+export function createInstrument(container, { device: fixedDevice = null, minScale = MIN_SCALE, fitHeight = false } = {}) {
   const lifetime = createScope(); // lives as long as the instrument
   let buildScope = null; // lives as long as the current model's drawing
   let device = fixedDevice ?? getDevice();
@@ -91,7 +107,9 @@ export function createInstrument(container, { device: fixedDevice = null, minSca
   // ----- keep the drawing sized to its container
   function fitToContainer() {
     const available = container.clientWidth || device.width;
-    const scale = Math.max(minScale, Math.min(1, available / device.width));
+    // `fitHeight`: the container has a fixed height and the drawing must fit inside it too.
+    const availableHeight = fitHeight && container.clientHeight ? container.clientHeight : Infinity;
+    const scale = Math.max(minScale, Math.min(1, available / device.width, availableHeight / device.height));
     setCssVars(scaler, { '--scale': scale, '--device-width': px(device.width), '--device-height': px(device.height) });
     scaler.style.width = px(device.width * scale);
     scaler.style.height = px(device.height * scale);
@@ -124,6 +142,9 @@ export function createInstrument(container, { device: fixedDevice = null, minSca
         notch.style.top = `${50 - (isPitch ? next : next * 2 - 1) * 40}%`;
       };
       show(0);
+      // Follow the sound, so the wheel also moves when the real keyboard or a demo moves it.
+      if (isPitch) scope.on('bend', (semitones) => { if (!control.classList.contains('is-springing')) show(semitones / 2); });
+      else scope.on('modulation', (amount) => show(amount));
       attachDrag(control, scope, {
         pixelsForFullRange: isPitch ? 45 : 90,
         range: isPitch ? [-1, 1] : [0, 1],
@@ -133,6 +154,7 @@ export function createInstrument(container, { device: fixedDevice = null, minSca
           if (isPitch) synth.setPitchBend(next * 2);
           else synth.setModulation(next);
           events.emit('control:change', { group: 'wheels', index, value: next });
+          events.emit('wheel:move', { which: isPitch ? 'pitch' : 'mod' });
         },
         onRelease() {
           if (!isPitch) return;
@@ -192,7 +214,7 @@ export function createInstrument(container, { device: fixedDevice = null, minSca
     body.append(groupLabel('pads', pads.left, device.labelTops.pads));
     for (let row = 0; row < pads.rows; row++) {
       for (let column = 0; column < pads.columns; column++) {
-        const index = row * pads.columns + column;
+        const index = padIndexAt(row, column, pads.rows);
         const pad = place(h('div', { class: `smk37__pad smk37__pad--row${row}`, 'data-group': 'pads', 'data-index': index }), {
           left: pads.left + column * pads.stepX, top: pads.top + row * pads.stepY, width: pads.width, height: pads.height,
         });
@@ -204,7 +226,7 @@ export function createInstrument(container, { device: fixedDevice = null, minSca
         const release = () => releasePad(index + modes.banks.pads * pads.rows * pads.columns);
         scope.listen(pad, 'pointerup', release);
         scope.listen(pad, 'pointercancel', release);
-        padElements.push(pad);
+        padElements[index] = pad;
         body.append(pad);
       }
     }
@@ -232,12 +254,21 @@ export function createInstrument(container, { device: fixedDevice = null, minSca
       const cap = place(h('div', { class: 'smk37__cap', 'data-group': 'faders', 'data-index': index }), {
         left: centerX - faders.capWidth / 2, top: faders.slotTop, width: faders.capWidth, height: faders.capHeight,
       });
-      let value = faders.startValues[index];
+      // The cap shows the mixer (see input/faders.js), so it follows the real fader and FADER BANK.
+      const faderIndex = () => index + modes.banks.faders * faders.count;
+      let value = 0;
       const show = (next) => {
         value = next;
         cap.style.top = px(faders.slotTop + (1 - next) * travel);
       };
-      show(value);
+      const showMixer = () => {
+        show(getFaderValue(faderIndex()));
+        const fader = FADERS[faderIndex() % FADERS.length];
+        cap.title = `${faderIndex() + 1}: ${UI.instrument.faderNames[fader.mix ?? fader.fx]}`;
+      };
+      showMixer();
+      scope.on('sound:change', showMixer);
+      scope.on('performance:change', showMixer);
       body.append(cap);
       attachDrag(cap, scope, {
         pixelsForFullRange: travel,
@@ -245,7 +276,7 @@ export function createInstrument(container, { device: fixedDevice = null, minSca
         value: () => value,
         onChange(next) {
           show(next);
-          events.emit('control:change', { group: 'faders', index: index + modes.banks.faders * faders.count, value: next });
+          events.emit('control:change', { group: 'faders', index: faderIndex(), value: next });
         },
       });
     }
@@ -269,11 +300,32 @@ export function createInstrument(container, { device: fixedDevice = null, minSca
       });
     });
     const screen = body.querySelector('.smk37__screen');
+    const writeScreen = (lines) => screen.replaceChildren(...lines.map((line, i) => h('div', { class: i ? '' : 'is-title' }, line)));
+    let flashTimer = null;
     const showModes = () => {
       functionButtons.forEach((button) => button.classList.toggle('is-on', isButtonOn(button.dataset.button)));
-      const lines = screenLines(device) ?? device.screen.lines;
-      screen.replaceChildren(...lines.map((line, i) => h('div', { class: i ? '' : 'is-title' }, line)));
+      if (!flashTimer) writeScreen(screenLines(device) ?? device.screen.lines);
     };
+    // Like the real screen: a bank switch or a moving fader shows for a moment, then the modes come back.
+    const flashScreen = (lines) => {
+      clearTimeout(flashTimer);
+      writeScreen(device.screen.lines.length === 1 ? [lines[lines.length - 1]] : lines);
+      flashTimer = setTimeout(() => { flashTimer = null; showModes(); }, SCREEN_FLASH_MS);
+    };
+    scope.on('performance:change', ({ group } = {}) => {
+      if (group !== 'banks') return;
+      const { knobs, faders: faderBank, pads: padBank } = modes.banks;
+      const lines = ['Banks', `Knobs ${knobs ? '9-16' : '1-8'}`];
+      if (device.faders) lines.push(`Faders ${faderBank ? '5-8' : '1-4'}`);
+      lines.push(`Pads ${padBank ? '17-32' : '1-16'}`);
+      flashScreen(lines);
+    });
+    scope.on('control:change', ({ group, index, value }) => {
+      if (group !== 'faders' || !device.faders) return;
+      const fader = FADERS[index % FADERS.length];
+      flashScreen([`Fader ${(index % FADERS.length) + 1}`, fader.screen, `Value ${Math.round(value * 127)}`]);
+    });
+    scope.add(() => clearTimeout(flashTimer));
     showModes();
     scope.on('performance:change', showModes);
 
@@ -283,12 +335,14 @@ export function createInstrument(container, { device: fixedDevice = null, minSca
     const keybed = h('div', { class: 'smk37__keybed', 'data-group': 'keys' });
     keybed.style.top = px(keybedSpec.top);
     for (const key of layoutKeys(device)) {
-      const keyElement = h('div', { class: `smk37__key ${key.black ? 'is-black' : 'is-white'}`, 'data-midi': key.midi },
+      // `data-base` is the note of the key at the normal octave; `data-midi` is what it plays now.
+      const midi = key.midi + getOctaveShift();
+      const keyElement = h('div', { class: `smk37__key ${key.black ? 'is-black' : 'is-white'}`, 'data-midi': midi, 'data-base': key.midi },
         h('span', { class: 'smk37__key-label' }), h('i', { class: 'smk37__badge' }));
       keyElement.style.left = px(key.left);
       keyElement.style.width = px(key.width);
       keyElement.style.height = px(key.height);
-      keyElements.set(key.midi, keyElement);
+      keyElements.set(midi, keyElement);
       keybed.append(keyElement);
     }
     body.append(keybed);
@@ -324,13 +378,31 @@ export function createInstrument(container, { device: fixedDevice = null, minSca
 
     scope.on('note:lit', ({ midi, on }) => keyElements.get(midi)?.classList.toggle('is-down', on));
 
-    // ----- put back what the lessons asked for
+    // The real keyboard changed octave: the same keys now play other notes, so give them the new
+    // notes, names and marks (a lesson's target note moves to the key that plays it now).
+    scope.on('keyboard:octave', () => {
+      keyElements.clear();
+      keybed.querySelectorAll('.smk37__key').forEach((keyElement) => {
+        const midi = Number(keyElement.dataset.base) + getOctaveShift();
+        keyElement.dataset.midi = midi;
+        keyElement.classList.remove('is-down');
+        keyElements.set(midi, keyElement);
+      });
+      putBackMarks();
+      showModes();
+    });
+
+    putBackMarks();
+    element.dataset.focus = marks.focus;
+  }
+
+  // ----- put back what the lessons asked for (after a rebuild or an octave change)
+  function putBackMarks() {
     api.refreshKeyLabels();
     marks.keys.forEach((midis, state) => api.markKeys(midis, state));
     if (marks.pitchClasses) api.markPitchClasses(marks.pitchClasses.pitchClasses, marks.pitchClasses.root);
     api.setFingerBadges(marks.fingers);
     api.markPads(marks.pads);
-    element.dataset.focus = marks.focus;
   }
   // ----- public API
   const stateClass = (state) => `is-${state}`;

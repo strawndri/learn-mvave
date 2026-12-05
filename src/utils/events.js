@@ -11,11 +11,15 @@
  *   arp:step (notes)                 the arpeggiator played a step
  *   device:button (id)               a function button on the drawing was clicked (its printed label)
  *   control:change (group, index, value)  a knob, fader or wheel moved (value 0..1, pitch -1..1)
+ *   wheel:move ({ which })            the player moved the pitch or mod wheel ('pitch' | 'mod'), on the keyboard or the drawing
  *   midi:status ()                   MIDI availability or device list changed
  *   midi:message (data, command, channel)  a raw MIDI message arrived
  *   computer-keyboard:octave ()      the computer keyboard moved one octave
+ *   keyboard:octave ({ shift })      the real keyboard plays in another octave (shift in semitones, read from its notes)
  *   sustain (on), bend (semitones), modulation (amount)
  *   audio:unavailable ()             the browser has no Web Audio
+ *   audio:blocked ()                 the browser holds the sound until a click or a key press
+ *   audio:running ()                 the sound plays again after being blocked
  *   progress:change ()               lesson progress or energy changed
  *   settings:change ()               notation or another setting changed
  *   device:change (device)           the player switched between the SMK-37 and the SMK-25
