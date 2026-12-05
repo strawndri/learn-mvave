@@ -8,9 +8,9 @@ import { h } from '../utils/dom.js';
  * The right half of lesson-like pages: the keyboard drawing (SMK-37 or SMK-25) with a status line below it
  * (is the keyboard connected, last note, last pad).
  */
-export function createStage(scope) {
+export function createStage(scope, { maxScale, minScale } = {}) {
   const host = h('div', { class: 'stage__instrument' });
-  const instrument = createInstrument(host, { fitHeight: true });
+  const instrument = createInstrument(host, { fitHeight: true, maxScale, minScale });
   scope.add(instrument.destroy);
 
   const connection = h('span', { class: 'stage__connection' });

@@ -67,8 +67,11 @@ function padIndexAt(row, column, rows) {
   return block * PAD_BLOCK_COLUMNS * rows + rowFromBottom * PAD_BLOCK_COLUMNS + (column % PAD_BLOCK_COLUMNS);
 }
 
-/** options.device: draw this model and ignore the header choice; options.minScale: smallest zoom. */
-export function createInstrument(container, { device: fixedDevice = null, minScale = MIN_SCALE, fitHeight = false } = {}) {
+/**
+ * options.device: draw this model and ignore the header choice; options.minScale: smallest zoom;
+ * options.maxScale: largest zoom (1 = the drawing's own size; the playground lets it grow).
+ */
+export function createInstrument(container, { device: fixedDevice = null, minScale = MIN_SCALE, maxScale = 1, fitHeight = false } = {}) {
   const lifetime = createScope(); // lives as long as the instrument
   let buildScope = null; // lives as long as the current model's drawing
   let device = fixedDevice ?? getDevice();
@@ -109,7 +112,7 @@ export function createInstrument(container, { device: fixedDevice = null, minSca
     const available = container.clientWidth || device.width;
     // `fitHeight`: the container has a fixed height and the drawing must fit inside it too.
     const availableHeight = fitHeight && container.clientHeight ? container.clientHeight : Infinity;
-    const scale = Math.max(minScale, Math.min(1, available / device.width, availableHeight / device.height));
+    const scale = Math.max(minScale, Math.min(maxScale, available / device.width, availableHeight / device.height));
     setCssVars(scaler, { '--scale': scale, '--device-width': px(device.width), '--device-height': px(device.height) });
     scaler.style.width = px(device.width * scale);
     scaler.style.height = px(device.height * scale);

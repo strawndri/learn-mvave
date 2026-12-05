@@ -16,16 +16,25 @@ import { h } from '../utils/dom.js';
 
 // ---------------------------------------------------------------- building blocks
 
-/** One control with its label, one line of explanation and the control itself. */
+// The playground's dock shows the panels "compact": only the controls, no explanations.
+// Set while a panel is built (building is synchronous), read by `control` and `note`.
+let compactBuild = false;
+
+/**
+ * One control with its label, one line of explanation and the control itself. A control made with
+ * a `learn` id (see input/learn-targets.js) passes it to the row, so the whole row can be learned.
+ */
 function control(label, help, input) {
-  return h('div', { class: 'mp-control' },
+  const learn = input?.dataset?.learn;
+  if (learn) delete input.dataset.learn;
+  return h('div', { class: 'mp-control', 'data-learn': learn },
     h('div', { class: 'mp-control__head' }, h('span', { class: 'mp-control__label' }, label), input),
-    help && h('p', { class: 'muted mp-control__help' }, help));
+    help && !compactBuild && h('p', { class: 'muted mp-control__help' }, help));
 }
 
 /** An on/off button. `sync()` lights it from the state. */
-function toggleButton(label, read, write, syncs) {
-  const el = button(label, { onClick: () => write(!read()) });
+function toggleButton(label, read, write, syncs, learn) {
+  const el = button(label, { onClick: () => write(!read()), 'data-learn': learn });
   syncs.push(() => {
     el.classList.toggle('is-active', !!read());
     el.setAttribute('aria-pressed', String(!!read()));
@@ -33,30 +42,31 @@ function toggleButton(label, read, write, syncs) {
   return el;
 }
 
-function selectControl({ label, options, read, write }, syncs) {
+function selectControl({ label, options, read, write, learn }, syncs) {
   const el = optionSelect({ label, options, value: String(read()), onChange: write });
+  if (learn) el.dataset.learn = learn;
   syncs.push(() => { el.value = String(read()); });
   return el;
 }
 
-function rangeControl({ label, min, max, read, write, format = String }, syncs) {
+function rangeControl({ label, min, max, read, write, format = String, learn }, syncs) {
   const value = h('output', { class: 'mp-range__value' });
   const input = h('input', {
     type: 'range', min, max, step: 1, 'aria-label': label,
     oninput: (event) => write(Number(event.target.value)),
   });
   syncs.push(() => { input.value = read(); value.textContent = format(read()); });
-  return h('span', { class: 'mp-range' }, input, value);
+  return h('span', { class: 'mp-range', 'data-learn': learn }, input, value);
 }
 
-const note = (text) => h('p', { class: 'muted mp-device' }, text);
+const note = (text) => (compactBuild ? null : h('p', { class: 'muted mp-device' }, text));
 
 /**
  * Shared frame: `build(deviceId, syncs)` returns the rows to draw. The panel is redrawn when the
  * keyboard changes and every sync function runs when 'performance:change' fires.
  */
-function mountPanel(container, scope, className, build, only) {
-  const root = h('div', { class: `widget mp ${className}` });
+function mountPanel(container, scope, className, build, only, compact = false) {
+  const root = h('div', { class: `widget mp ${className}${compact ? ' mp--compact' : ''}` });
   container.append(root);
   let syncs = [];
   const sync = () => syncs.forEach((fn) => fn());
@@ -65,9 +75,17 @@ function mountPanel(container, scope, className, build, only) {
     syncs = [];
     // `build` returns the panel as named sections, in order. A lesson step passes `only` to show
     // just the sections it talks about; the playground shows them all.
-    const sections = build(getDevice().id, syncs);
-    const names = only?.length ? only : Object.keys(sections);
-    root.replaceChildren(...names.flatMap((name) => sections[name] ?? []).filter(Boolean));
+    compactBuild = compact;
+    let sections;
+    try {
+      sections = build(getDevice().id, syncs);
+    } finally {
+      compactBuild = false;
+    }
+    // Compact: no title block, no reference text, and no loose paragraphs or lists between controls.
+    const names = (only?.length ? only : Object.keys(sections)).filter((name) => !compact || !COMPACT_SKIP.includes(name));
+    const nodes = names.flatMap((name) => sections[name] ?? []).filter(Boolean);
+    root.replaceChildren(...(compact ? nodes.filter((node) => !['P', 'UL', 'DL'].includes(node.tagName)) : nodes));
     sync();
   }
 
@@ -75,6 +93,8 @@ function mountPanel(container, scope, className, build, only) {
   scope.on('device:change', draw);
   draw();
 }
+
+const COMPACT_SKIP = ['head', 'info'];
 
 const modeOptions = () => ARP_MODES.map((id) => [id, T.arp.modes[id][0]]);
 const pitchOptions = () => Array.from({ length: 12 }, (_, pc) => [String(pc), pitchClassName(pc)]);
@@ -84,14 +104,14 @@ function timingControls(group, text, syncs, tempoExtra) {
   const set = (values) => setMode(group, values);
   return {
     speed: [
-      control(text.gate, text.gateHelp, rangeControl({ label: text.gate, min: 5, max: 100, read: () => state[group].gate, write: (gate) => set({ gate }) }, syncs)),
-      control(text.swing, text.swingHelp, rangeControl({ label: text.swing, min: 50, max: 75, read: () => state[group].swing, write: (swing) => set({ swing }) }, syncs)),
+      control(text.gate, text.gateHelp, rangeControl({ learn: `${group}-gate`, label: text.gate, min: 5, max: 100, read: () => state[group].gate, write: (gate) => set({ gate }) }, syncs)),
+      control(text.swing, text.swingHelp, rangeControl({ learn: `${group}-swing`, label: text.swing, min: 50, max: 75, read: () => state[group].swing, write: (swing) => set({ swing }) }, syncs)),
       control(text.tempo, text.tempoHelp, h('span', { class: 'mp-inline' },
-      rangeControl({ label: text.tempo, min: 30, max: 300, read: () => state[group].tempo, write: (tempo) => set({ tempo }), format: (v) => `${v} bpm` }, syncs),
+      rangeControl({ learn: `${group}-tempo`, label: text.tempo, min: 30, max: 300, read: () => state[group].tempo, write: (tempo) => set({ tempo }), format: (v) => `${v} bpm` }, syncs),
       tempoExtra)),
-      control(text.rate, text.rateHelp, selectControl({ label: text.rate, options: RATES.map((r) => [r, r]), read: () => state[group].rate, write: (rate) => set({ rate }) }, syncs)),
+      control(text.rate, text.rateHelp, selectControl({ learn: `${group}-rate`, label: text.rate, options: RATES.map((r) => [r, r]), read: () => state[group].rate, write: (rate) => set({ rate }) }, syncs)),
     ],
-    latch: [control(text.latch, text.latchHelp, toggleButton(text.latch, () => state[group].latch, (latch) => set({ latch }), syncs))],
+    latch: [control(text.latch, text.latchHelp, toggleButton(text.latch, () => state[group].latch, (latch) => set({ latch }), syncs, `${group}-latch`))],
   };
 }
 
@@ -119,12 +139,12 @@ export function mountArpPanel(container, { scope, props = {} }) {
     if (tapButton) timing.speed.push(h('p', { class: 'muted mp-control__help' }, text.tapHelp), note(text.sync));
     return {
       head: [h('h3', null, text.title), h('p', null, text.intro), h('p', { class: 'mp-hint' }, text.hint), note(text.device[device])],
-      on: [control(text.onLabel, text.onHelp, toggleButton(text.onLabel, () => state.arp.on, (on) => setMode('arp', { on }), syncs))],
+      on: [control(text.onLabel, text.onHelp, toggleButton(text.onLabel, () => state.arp.on, (on) => setMode('arp', { on }), syncs, 'arp'))],
       mode: [
-        control(text.mode, text.modeHelp, selectControl({ label: text.mode, options: modeOptions(), read: () => state.arp.mode, write: (mode) => setMode('arp', { mode }) }, syncs)),
+        control(text.mode, text.modeHelp, selectControl({ learn: 'arp-mode', label: text.mode, options: modeOptions(), read: () => state.arp.mode, write: (mode) => setMode('arp', { mode }) }, syncs)),
         modeHelp,
         control(text.octave, text.octaveHelp, rangeControl({
-          label: text.octave, min: 0, max: 3,
+          learn: 'arp-octaves', label: text.octave, min: 0, max: 3,
           read: () => state.arp.octaves - 1,
           write: (value) => setMode('arp', { octaves: value + 1 }),
           format: text.octaveValue,
@@ -132,7 +152,7 @@ export function mountArpPanel(container, { scope, props = {} }) {
       ],
       ...timing,
     };
-  }, props.only);
+  }, props.only, props.compact);
 }
 
 // ---------------------------------------------------------------- note repeat
@@ -146,10 +166,10 @@ export function mountRepeatPanel(container, { scope, props = {} }) {
     }
     return {
       head: [h('h3', null, text.title), h('p', null, text.intro), h('p', { class: 'mp-hint' }, text.hint), note(text.device)],
-      on: [control(text.onLabel, text.onHelp, toggleButton(text.onLabel, () => state.repeat.on, (on) => setMode('repeat', { on }), syncs))],
+      on: [control(text.onLabel, text.onHelp, toggleButton(text.onLabel, () => state.repeat.on, (on) => setMode('repeat', { on }), syncs, 'repeat'))],
       ...timingControls('repeat', text, syncs, null),
     };
-  }, props.only);
+  }, props.only, props.compact);
 }
 
 // ---------------------------------------------------------------- scale and chord
@@ -187,10 +207,10 @@ export function mountScaleChordPanel(container, { scope, props = {} }) {
       const t = text.smk37;
       scale = [
         h('h4', null, t.scaleTitle), h('p', null, text.scaleIntro), note(t.scaleDevice),
-        control(t.scaleOn, t.scaleOnHelp, toggleButton(t.scaleOn, () => state.scale.on, (on) => setMode('scale', { on }), syncs)),
-        control(text.base, t.baseHelp, selectControl({ label: text.base, options: pitchOptions(), read: () => state.scale.base, write: (v) => setMode('scale', { base: Number(v) }) }, syncs)),
+        control(t.scaleOn, t.scaleOnHelp, toggleButton(t.scaleOn, () => state.scale.on, (on) => setMode('scale', { on }), syncs, 'scale')),
+        control(text.base, t.baseHelp, selectControl({ learn: 'scale-base', label: text.base, options: pitchOptions(), read: () => state.scale.base, write: (v) => setMode('scale', { base: Number(v) }) }, syncs)),
         control(t.scaleType, t.scaleTypeHelp, selectControl({
-          label: t.scaleType,
+          learn: 'scale-type', label: t.scaleType,
           options: Object.keys(SCALE_TYPES).map((id) => [id, text.scaleTypes[id]]),
           read: () => state.scale.type,
           write: (type) => setMode('scale', { type }),
@@ -199,15 +219,15 @@ export function mountScaleChordPanel(container, { scope, props = {} }) {
       ];
       chord = [
         h('h4', null, t.chordTitle), h('p', null, text.chordIntro), note(t.chordDevice),
-        control(t.chordOn, t.chordOnHelp, toggleButton(t.chordOn, () => state.chord.on, (on) => setMode('chord', { on, mode: 'fixed' }), syncs)),
+        control(t.chordOn, t.chordOnHelp, toggleButton(t.chordOn, () => state.chord.on, (on) => setMode('chord', { on, mode: 'fixed' }), syncs, 'chord')),
         control(t.quality, t.qualityHelp, selectControl({
-          label: t.quality,
+          learn: 'chord-quality', label: t.quality,
           options: Object.keys(CHORD_QUALITIES).map((id) => [id, text.quality[id]]),
           read: () => state.chord.quality,
           write: (quality) => setMode('chord', { quality, mode: 'fixed' }),
         }, syncs)),
         control(t.type, t.typeHelp, selectControl({
-          label: t.type,
+          learn: 'chord-type', label: t.type,
           options: CHORD_TYPES.filter((id) => id !== 'random').map((id) => [id, text.chordTypes[id]]),
           read: () => (state.chord.type === 'random' ? 'triad' : state.chord.type),
           write: (type) => setMode('chord', { type, mode: 'fixed' }),
@@ -219,10 +239,10 @@ export function mountScaleChordPanel(container, { scope, props = {} }) {
       const minorOptions = [['major', text.major], ['minor', text.minor]];
       scale = [
         h('h4', null, t.scaleTitle), h('p', null, text.scaleIntro), note(t.scaleDevice),
-        control(t.scaleOn, t.scaleOnHelp, toggleButton(t.scaleOn, () => state.scale.on, (on) => setMode('scale', { on }), syncs)),
-        control(text.base, t.baseHelp, selectControl({ label: text.base, options: pitchOptions(), read: () => state.scale.base, write: (v) => setMode('scale', { base: Number(v) }) }, syncs)),
+        control(t.scaleOn, t.scaleOnHelp, toggleButton(t.scaleOn, () => state.scale.on, (on) => setMode('scale', { on }), syncs, 'scale')),
+        control(text.base, t.baseHelp, selectControl({ learn: 'scale-base', label: text.base, options: pitchOptions(), read: () => state.scale.base, write: (v) => setMode('scale', { base: Number(v) }) }, syncs)),
         control(t.minor, t.minorHelp, selectControl({
-          label: t.minor,
+          learn: 'scale-type', label: t.minor,
           options: minorOptions,
           read: () => (state.scale.type === 'minor' ? 'minor' : 'major'),
           write: (type) => setMode('scale', { type }),
@@ -232,16 +252,16 @@ export function mountScaleChordPanel(container, { scope, props = {} }) {
         h('h4', null, t.chordTitle), h('p', null, text.chordIntro), note(t.chordDevice),
         control(t.chordOn, t.chordOnHelp, toggleButton(t.chordOn, () => state.chord.on, (on) => setMode('chord', {
           on, mode: 'key', type: smartTypes.includes(state.chord.type) ? state.chord.type : 'triad',
-        }), syncs)),
+        }), syncs, 'chord')),
         control(t.type, t.typeHelp, selectControl({
-          label: t.type,
+          learn: 'chord-type', label: t.type,
           options: smartTypes.map((id) => [id, text.chordTypes[id]]),
           read: () => (smartTypes.includes(state.chord.type) ? state.chord.type : 'triad'),
           write: (type) => setMode('chord', { type, mode: 'key' }),
         }, syncs)),
-        control(text.base, t.baseHelp, selectControl({ label: text.base, options: pitchOptions(), read: () => state.chord.base, write: (v) => setMode('chord', { base: Number(v), mode: 'key' }) }, syncs)),
+        control(text.base, t.baseHelp, selectControl({ learn: 'chord-base', label: text.base, options: pitchOptions(), read: () => state.chord.base, write: (v) => setMode('chord', { base: Number(v), mode: 'key' }) }, syncs)),
         control(t.minor, t.minorHelp, selectControl({
-          label: t.minor,
+          learn: 'chord-minor', label: t.minor,
           options: minorOptions,
           read: () => (state.chord.minor ? 'minor' : 'major'),
           write: (value) => setMode('chord', { minor: value === 'minor', mode: 'key' }),
@@ -249,7 +269,7 @@ export function mountScaleChordPanel(container, { scope, props = {} }) {
       ];
     }
     return { head, scale, chord, last: lastChordRow(scope, syncs) };
-  }, props.only);
+  }, props.only, props.compact);
 }
 
 // ---------------------------------------------------------------- keyboard settings
@@ -259,23 +279,24 @@ export function mountKeyboardSettings(container, { scope, props = {} }) {
     const text = T.settings;
     const curveOptions = [1, 2, 3, 4].map((n) => [String(n), String(n)]);
     const curve = (label, key) => control(label, '', selectControl({
-      label, options: curveOptions, read: () => state.velocity[key], write: (v) => setMode('velocity', { [key]: Number(v) }),
+      learn: `velocity-${key}`, label, options: curveOptions, read: () => state.velocity[key], write: (v) => setMode('velocity', { [key]: Number(v) }),
     }, syncs));
     const bankState = (bank) => state.banks[bank] === 1;
 
     const bankRows = text.bankList[device].map(([bank, name, help]) => control(
       name, help,
-      toggleButton(name, () => bankState(bank), (on) => setMode('banks', { [bank]: on ? 1 : 0 }), syncs)));
+      // The fader bank follows the real faders by itself, so only the knob and pad banks are learned.
+      toggleButton(name, () => bankState(bank), (on) => setMode('banks', { [bank]: on ? 1 : 0 }), syncs, bank === 'faders' ? undefined : `bank-${bank}`)));
 
     return {
       head: [h('h3', null, text.title), h('p', { class: 'mp-hint' }, text.hint)],
       octave: [
       control(text.octave, text.octaveHelp, rangeControl({
-        label: text.octave, min: -3, max: 3, read: () => state.octave, write: (v) => setMode('octave', v),
+        learn: 'octave', label: text.octave, min: -3, max: 3, read: () => state.octave, write: (v) => setMode('octave', v),
         format: (v) => (v > 0 ? `+${v}` : String(v)),
       }, syncs)),
       control(text.transpose, text.transposeHelp, rangeControl({
-        label: text.transpose, min: -12, max: 12, read: () => state.transpose, write: (v) => setMode('transpose', v),
+        learn: 'transpose', label: text.transpose, min: -12, max: 12, read: () => state.transpose, write: (v) => setMode('transpose', v),
         format: (v) => (v > 0 ? `+${v}` : String(v)),
       }, syncs)),
       note(text.octaveDevice[device]),
@@ -304,5 +325,5 @@ export function mountKeyboardSettings(container, { scope, props = {} }) {
       h('p', { class: 'muted mp-control__help' }, T.common.resetHelp),
       ],
     };
-  }, props.only);
+  }, props.only, props.compact);
 }
