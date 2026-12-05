@@ -9,14 +9,14 @@ export default {
       title: 'The triad',
       body: `<p>Three notes, skipping one white key between them: <b>C E G</b>.</p>
 <ul>
-  <li><b>Major</b>: 4 semitones, then 3. It sounds happy;</li>
-  <li><b>Minor</b>: 3 semitones, then 4. It sounds sad.</li>
+  <li><b>Major</b>: 4 semitones, then 3. It sounds <i>happy</i>;</li>
+  <li><b>Minor</b>: 3 semitones, then 4. It sounds <i>sad</i>.</li>
 </ul>`,
       stage: { focus: 'keys', keys: [60, 64, 67] }
     },
     {
       title: 'Explore',
-      body: '<div class="callout callout--try"><b>Try it</b><p>Compare C major and C minor. Only the middle note changes.</p></div>',
+      body: '<p class="do">Play C major, then C minor. Only the middle note changes.</p>',
       stage: { focus: 'keys' },
       widget: { name: 'chordExplorer', props: {} }
     },
@@ -34,7 +34,7 @@ export default {
     },
     {
       title: 'Inversions',
-      body: '<p>The same notes with a different one at the bottom: C E G, E G C, G C E. They help you move your hand less. Try it in the explorer, under "Position".</p>',
+      body: '<p>The same notes with a different one at the <i>bottom</i>: C E G, E G C, G C E. This way you move your hand less.</p><p class="do">Try it under "<b>Position</b>".</p>',
       stage: { focus: 'keys' },
       widget: { name: 'chordExplorer', props: {} }
     },

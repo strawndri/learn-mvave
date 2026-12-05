@@ -16,9 +16,9 @@ export default {
     {
       title: 'Como pôr a mão',
       body: `<ul>
-  <li>Dedos curvos, como se segurasse uma bola;</li>
+  <li>Dedos <i>curvos</i>, como se segurasse uma bola;</li>
   <li>Toque com a ponta dos dedos;</li>
-  <li>Pulso solto, nem caído, nem alto.</li>
+  <li>Pulso solto, sem <i>cair</i> e sem <i>subir</i>.</li>
 </ul>
 <div class="callout callout--warn"><b>Atenção</b><p>Se doer, pare e descanse.</p></div>`
     },
@@ -30,7 +30,7 @@ export default {
     {
       title: 'Cinco dedos',
       body: `<p>Um dedo em cada tecla, do Dó ao Sol.</p>
-<div class="callout callout--try"><b>Tente</b><p>Toque 1 2 3 4 5 4 3 2 1, devagar, com cada mão.</p></div>`,
+<p class="do">Toque 1 2 3 4 5 4 3 2 1, devagar, com cada mão.</p>`,
       stage: { focus: 'keys', keys: [60, 62, 64, 65, 67], labels: 'names' },
       widget: {
         name: 'fingering',

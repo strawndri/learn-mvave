@@ -1,7 +1,6 @@
 import { UI } from '../content/index.js';
 import { getMidiState } from '../input/midi-input.js';
 import { midiNoteName } from '../theory/notes.js';
-import { getDevice } from '../state/settings.js';
 import { createInstrument } from '../ui/instrument/smk37.js';
 import { h } from '../utils/dom.js';
 
@@ -11,7 +10,7 @@ import { h } from '../utils/dom.js';
  */
 export function createStage(scope) {
   const host = h('div', { class: 'stage__instrument' });
-  const instrument = createInstrument(host);
+  const instrument = createInstrument(host, { fitHeight: true });
   scope.add(instrument.destroy);
 
   const connection = h('span', { class: 'stage__connection' });
@@ -35,13 +34,7 @@ export function createStage(scope) {
   scope.on('note:on', ({ midi }) => showLast(lastNote, UI.instrument.lastNote, midiNoteName(midi)));
   scope.on('pad:hit', ({ index }) => showLast(lastPad, UI.instrument.lastPad, UI.instrument.padNumber(index)));
 
-  const title = h('div', { class: 'stage__title' });
-  const showTitle = () => { title.textContent = UI.instrument.title(getDevice().name); };
-  showTitle();
-  scope.on('device:change', showTitle);
-
   const element = h('section', { class: 'stage' },
-    title,
     host,
     h('div', { class: 'stage__status' }, connection, lastNote, lastPad));
   return { element, instrument };

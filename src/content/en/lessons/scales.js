@@ -8,15 +8,15 @@ export default {
     {
       title: 'Whole step and half step',
       body: `<ul>
-  <li><b>Half step</b>: the next key. E to F;</li>
-  <li><b>Whole step</b>: skips one key. C to D.</li>
+  <li><b>Half step</b>: the <i>next</i> key. E to F;</li>
+  <li><b>Whole step</b>: <i>skips</i> one key. C to D.</li>
 </ul>`,
       stage: { focus: 'keys', keys: [64, 65, 60, 62] }
     },
     {
       title: 'Major scale',
-      body: `<p>Pattern: <b>W W H W W W H</b>. In C, only white keys.</p>
-<div class="callout callout--try"><b>Try it</b><p>Switch to G and F and see which black keys appear.</p></div>`,
+      body: `<p>The pattern is <b>W W H W W W H</b>. In C, you use only white keys.</p>
+<p class="do">Change to G, then to F, and see which black keys appear.</p>`,
       stage: { focus: 'keys' },
       widget: { name: 'scaleExplorer', props: {} }
     },
@@ -24,7 +24,7 @@ export default {
       title: 'Major and minor',
       body: `<ul>
   <li>The minor scale has another pattern: <b>W H W W H W W</b>;</li>
-  <li>It sounds sadder;</li>
+  <li>It sounds <i>sadder</i> than the major;</li>
   <li>A minor uses the same keys as C major.</li>
 </ul>`,
       stage: { focus: 'keys', keys: [69, 71, 72, 74, 76, 77, 79, 81] }

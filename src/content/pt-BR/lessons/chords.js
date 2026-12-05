@@ -9,14 +9,14 @@ export default {
       title: 'A tríade',
       body: `<p>Três notas, pulando uma tecla branca entre elas: <b>Dó Mi Sol</b>.</p>
 <ul>
-  <li><b>Maior</b>: 4 semitons e depois 3. Soa alegre;</li>
-  <li><b>Menor</b>: 3 semitons e depois 4. Soa triste.</li>
+  <li><b>Maior</b>: 4 semitons e depois 3. Soa <i>alegre</i>;</li>
+  <li><b>Menor</b>: 3 semitons e depois 4. Soa <i>triste</i>.</li>
 </ul>`,
       stage: { focus: 'keys', keys: [60, 64, 67] }
     },
     {
       title: 'Explore',
-      body: '<div class="callout callout--try"><b>Tente</b><p>Compare Dó maior e Dó menor. Só a nota do meio muda.</p></div>',
+      body: '<p class="do">Toque Dó maior e depois Dó menor. Só a nota do meio muda.</p>',
       stage: { focus: 'keys' },
       widget: { name: 'chordExplorer', props: {} }
     },
@@ -34,7 +34,7 @@ export default {
     },
     {
       title: 'Inversões',
-      body: '<p>As mesmas notas com outra embaixo: Dó Mi Sol, Mi Sol Dó, Sol Dó Mi. Servem para mover menos a mão. Teste no explorador, em "Posição".</p>',
+      body: '<p>As mesmas notas, com outra <i>embaixo</i>: Dó Mi Sol, Mi Sol Dó, Sol Dó Mi. Assim você move menos a mão.</p><p class="do">Teste em "<b>Posição</b>".</p>',
       stage: { focus: 'keys' },
       widget: { name: 'chordExplorer', props: {} }
     },

@@ -8,23 +8,24 @@ export default {
   steps: [
     {
       title: 'Hold a pad, it repeats',
-      body: `<p>With <b>NOTE REPEAT</b> on, a pad you hold plays again and again, in time. It is great for fast hi-hats and drum rolls.</p>
-<p>Click <b>REPEAT</b> on the drawing (it lights up), then hold a pad with the mouse.</p>`,
+      body: `<p>With <b>NOTE REPEAT</b> on, the pad you hold plays again and again, in time.</p>
+<p class="do">Click <b>REPEAT</b> on the drawing, then hold a pad with the mouse.</p>`,
       stage: { focus: 'pads' },
       task: { type: 'pad', index: 2 },
-      widget: { name: 'repeatPanel', props: {} }
+      widget: { name: 'repeatPanel', props: { only: ['on'] } }
     },
     {
       title: 'Settings',
       body: `<ul>
-  <li><b>Tempo</b> and <b>Rate</b>: how fast the hits come;</li>
-  <li><b>Gate</b>: how long each hit lasts;</li>
-  <li><b>Swing</b>: makes the hits groovy;</li>
-  <li><b>Latch</b>: the pad keeps repeating after you let go. Press it again to stop.</li>
+  <li><b>Tempo</b> and <b>Rate</b>: how <i>fast</i> the hits come;</li>
+  <li><b>Gate</b>: how long each hit <i>lasts</i>;</li>
+  <li><b>Swing</b>: groovier hits;</li>
+  <li><b>Latch</b>: the pad keeps <i>repeating</i> after you let go.</li>
 </ul>
-<p class="muted">While Latch is on, the NOTE REPEAT button does not turn the repeat off. Turn Latch off first.</p>`,
+<p class="do">Turn Latch on and let go of the pad. To stop, press the pad again.</p>
+<p class="muted">While Latch is on, NOTE REPEAT does not stop the repeat. Turn Latch off first.</p>`,
       stage: { focus: 'pads' },
-      widget: { name: 'repeatPanel', props: {} }
+      widget: { name: 'repeatPanel', props: { only: ['on', 'speed', 'latch'] } }
     }
   ]
 };

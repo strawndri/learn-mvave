@@ -7,7 +7,7 @@ export default {
   steps: [
     {
       title: 'Glossary',
-      body: '<p>Search for a term.</p>',
+      body: '<p class="do">Search for a term.</p>',
       widget: { name: 'glossary', props: {} }
     }
   ]

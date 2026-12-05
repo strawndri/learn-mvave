@@ -16,9 +16,9 @@ export default {
     {
       title: 'Hand position',
       body: `<ul>
-  <li>Curved fingers, as if you were holding a ball;</li>
+  <li><i>Curved</i> fingers, as if you were holding a ball;</li>
   <li>Play with the tips of your fingers;</li>
-  <li>Relaxed wrist, not low and not high.</li>
+  <li>Relaxed wrist, not <i>dropped</i> and not <i>raised</i>.</li>
 </ul>
 <div class="callout callout--warn"><b>Careful</b><p>If it hurts, stop and rest.</p></div>`
     },
@@ -30,7 +30,7 @@ export default {
     {
       title: 'Five fingers',
       body: `<p>One finger on each key, from C to G.</p>
-<div class="callout callout--try"><b>Try it</b><p>Play 1 2 3 4 5 4 3 2 1, slowly, with each hand.</p></div>`,
+<p class="do">Play 1 2 3 4 5 4 3 2 1, slowly, with each hand.</p>`,
       stage: { focus: 'keys', keys: [60, 62, 64, 65, 67], labels: 'names' },
       widget: {
         name: 'fingering',

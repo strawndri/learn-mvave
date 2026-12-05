@@ -55,7 +55,7 @@ const note = (text) => h('p', { class: 'muted mp-device' }, text);
  * Shared frame: `build(deviceId, syncs)` returns the rows to draw. The panel is redrawn when the
  * keyboard changes and every sync function runs when 'performance:change' fires.
  */
-function mountPanel(container, scope, className, build) {
+function mountPanel(container, scope, className, build, only) {
   const root = h('div', { class: `widget mp ${className}` });
   container.append(root);
   let syncs = [];
@@ -63,7 +63,11 @@ function mountPanel(container, scope, className, build) {
 
   function draw() {
     syncs = [];
-    root.replaceChildren(...build(getDevice().id, syncs).filter(Boolean));
+    // `build` returns the panel as named sections, in order. A lesson step passes `only` to show
+    // just the sections it talks about; the playground shows them all.
+    const sections = build(getDevice().id, syncs);
+    const names = only?.length ? only : Object.keys(sections);
+    root.replaceChildren(...names.flatMap((name) => sections[name] ?? []).filter(Boolean));
     sync();
   }
 
@@ -78,20 +82,22 @@ const pitchOptions = () => Array.from({ length: 12 }, (_, pc) => [String(pc), pi
 /** The controls that the arpeggiator and note repeat share (gate, swing, tempo, rate, latch). */
 function timingControls(group, text, syncs, tempoExtra) {
   const set = (values) => setMode(group, values);
-  return [
-    control(text.gate, text.gateHelp, rangeControl({ label: text.gate, min: 5, max: 100, read: () => state[group].gate, write: (gate) => set({ gate }) }, syncs)),
-    control(text.swing, text.swingHelp, rangeControl({ label: text.swing, min: 50, max: 75, read: () => state[group].swing, write: (swing) => set({ swing }) }, syncs)),
-    control(text.tempo, text.tempoHelp, h('span', { class: 'mp-inline' },
+  return {
+    speed: [
+      control(text.gate, text.gateHelp, rangeControl({ label: text.gate, min: 5, max: 100, read: () => state[group].gate, write: (gate) => set({ gate }) }, syncs)),
+      control(text.swing, text.swingHelp, rangeControl({ label: text.swing, min: 50, max: 75, read: () => state[group].swing, write: (swing) => set({ swing }) }, syncs)),
+      control(text.tempo, text.tempoHelp, h('span', { class: 'mp-inline' },
       rangeControl({ label: text.tempo, min: 30, max: 300, read: () => state[group].tempo, write: (tempo) => set({ tempo }), format: (v) => `${v} bpm` }, syncs),
       tempoExtra)),
-    control(text.rate, text.rateHelp, selectControl({ label: text.rate, options: RATES.map((r) => [r, r]), read: () => state[group].rate, write: (rate) => set({ rate }) }, syncs)),
-    control(text.latch, text.latchHelp, toggleButton(text.latch, () => state[group].latch, (latch) => set({ latch }), syncs)),
-  ];
+      control(text.rate, text.rateHelp, selectControl({ label: text.rate, options: RATES.map((r) => [r, r]), read: () => state[group].rate, write: (rate) => set({ rate }) }, syncs)),
+    ],
+    latch: [control(text.latch, text.latchHelp, toggleButton(text.latch, () => state[group].latch, (latch) => set({ latch }), syncs))],
+  };
 }
 
 // ---------------------------------------------------------------- arpeggiator
 
-export function mountArpPanel(container, { scope }) {
+export function mountArpPanel(container, { scope, props = {} }) {
   mountPanel(container, scope, 'mp-arp', (device, syncs) => {
     const text = T.arp;
     const modeHelp = h('p', { class: 'mp-mode-help' });
@@ -109,42 +115,41 @@ export function mountArpPanel(container, { scope }) {
       })
       : null;
 
-    const rows = [
-      h('h3', null, text.title),
-      h('p', null, text.intro),
-      h('p', { class: 'mp-hint' }, text.hint),
-      note(text.device[device]),
-      control(text.onLabel, text.onHelp, toggleButton(text.onLabel, () => state.arp.on, (on) => setMode('arp', { on }), syncs)),
-      control(text.mode, text.modeHelp, selectControl({ label: text.mode, options: modeOptions(), read: () => state.arp.mode, write: (mode) => setMode('arp', { mode }) }, syncs)),
-      modeHelp,
-      control(text.octave, text.octaveHelp, rangeControl({
-        label: text.octave, min: 0, max: 3,
-        read: () => state.arp.octaves - 1,
-        write: (value) => setMode('arp', { octaves: value + 1 }),
-        format: text.octaveValue,
-      }, syncs)),
-      ...timingControls('arp', text, syncs, tapButton),
-    ];
-    if (tapButton) rows.push(h('p', { class: 'muted mp-control__help' }, text.tapHelp), note(text.sync));
-    return rows;
-  });
+    const timing = timingControls('arp', text, syncs, tapButton);
+    if (tapButton) timing.speed.push(h('p', { class: 'muted mp-control__help' }, text.tapHelp), note(text.sync));
+    return {
+      head: [h('h3', null, text.title), h('p', null, text.intro), h('p', { class: 'mp-hint' }, text.hint), note(text.device[device])],
+      on: [control(text.onLabel, text.onHelp, toggleButton(text.onLabel, () => state.arp.on, (on) => setMode('arp', { on }), syncs))],
+      mode: [
+        control(text.mode, text.modeHelp, selectControl({ label: text.mode, options: modeOptions(), read: () => state.arp.mode, write: (mode) => setMode('arp', { mode }) }, syncs)),
+        modeHelp,
+        control(text.octave, text.octaveHelp, rangeControl({
+          label: text.octave, min: 0, max: 3,
+          read: () => state.arp.octaves - 1,
+          write: (value) => setMode('arp', { octaves: value + 1 }),
+          format: text.octaveValue,
+        }, syncs)),
+      ],
+      ...timing,
+    };
+  }, props.only);
 }
 
 // ---------------------------------------------------------------- note repeat
 
-export function mountRepeatPanel(container, { scope }) {
+export function mountRepeatPanel(container, { scope, props = {} }) {
   mountPanel(container, scope, 'mp-repeat', (device, syncs) => {
     const text = T.repeat;
-    if (device !== 'smk37') return [h('h3', null, text.title), h('p', { class: 'muted' }, text.noRepeat)];
-    return [
-      h('h3', null, text.title),
-      h('p', null, text.intro),
-      h('p', { class: 'mp-hint' }, text.hint),
-      note(text.device),
-      control(text.onLabel, text.onHelp, toggleButton(text.onLabel, () => state.repeat.on, (on) => setMode('repeat', { on }), syncs)),
+    if (device !== 'smk37') {
+      const missing = [h('h3', null, text.title), h('p', { class: 'muted' }, text.noRepeat)];
+      return { head: missing, on: missing };
+    }
+    return {
+      head: [h('h3', null, text.title), h('p', null, text.intro), h('p', { class: 'mp-hint' }, text.hint), note(text.device)],
+      on: [control(text.onLabel, text.onHelp, toggleButton(text.onLabel, () => state.repeat.on, (on) => setMode('repeat', { on }), syncs))],
       ...timingControls('repeat', text, syncs, null),
-    ];
-  });
+    };
+  }, props.only);
 }
 
 // ---------------------------------------------------------------- scale and chord
@@ -171,14 +176,16 @@ function lastChordRow(scope, syncs) {
   return [control(text.last, '', out)];
 }
 
-export function mountScaleChordPanel(container, { scope }) {
+export function mountScaleChordPanel(container, { scope, props = {} }) {
   mountPanel(container, scope, 'mp-scale-chord', (device, syncs) => {
     const text = T.scaleChord;
-    const rows = [h('h3', null, text.title), h('p', { class: 'mp-hint' }, text.hint)];
+    const head = [h('h3', null, text.title), h('p', { class: 'mp-hint' }, text.hint)];
+    let scale;
+    let chord;
 
     if (device === 'smk37') {
       const t = text.smk37;
-      rows.push(
+      scale = [
         h('h4', null, t.scaleTitle), h('p', null, text.scaleIntro), note(t.scaleDevice),
         control(t.scaleOn, t.scaleOnHelp, toggleButton(t.scaleOn, () => state.scale.on, (on) => setMode('scale', { on }), syncs)),
         control(text.base, t.baseHelp, selectControl({ label: text.base, options: pitchOptions(), read: () => state.scale.base, write: (v) => setMode('scale', { base: Number(v) }) }, syncs)),
@@ -189,6 +196,8 @@ export function mountScaleChordPanel(container, { scope }) {
           write: (type) => setMode('scale', { type }),
         }, syncs)),
         note(t.worldNote),
+      ];
+      chord = [
         h('h4', null, t.chordTitle), h('p', null, text.chordIntro), note(t.chordDevice),
         control(t.chordOn, t.chordOnHelp, toggleButton(t.chordOn, () => state.chord.on, (on) => setMode('chord', { on, mode: 'fixed' }), syncs)),
         control(t.quality, t.qualityHelp, selectControl({
@@ -202,12 +211,13 @@ export function mountScaleChordPanel(container, { scope }) {
           options: CHORD_TYPES.filter((id) => id !== 'random').map((id) => [id, text.chordTypes[id]]),
           read: () => (state.chord.type === 'random' ? 'triad' : state.chord.type),
           write: (type) => setMode('chord', { type, mode: 'fixed' }),
-        }, syncs)));
+        }, syncs)),
+      ];
     } else {
       const t = text.smk25;
       const smartTypes = ['triad', '7th', '9th', 'random'];
       const minorOptions = [['major', text.major], ['minor', text.minor]];
-      rows.push(
+      scale = [
         h('h4', null, t.scaleTitle), h('p', null, text.scaleIntro), note(t.scaleDevice),
         control(t.scaleOn, t.scaleOnHelp, toggleButton(t.scaleOn, () => state.scale.on, (on) => setMode('scale', { on }), syncs)),
         control(text.base, t.baseHelp, selectControl({ label: text.base, options: pitchOptions(), read: () => state.scale.base, write: (v) => setMode('scale', { base: Number(v) }) }, syncs)),
@@ -217,6 +227,8 @@ export function mountScaleChordPanel(container, { scope }) {
           read: () => (state.scale.type === 'minor' ? 'minor' : 'major'),
           write: (type) => setMode('scale', { type }),
         }, syncs)),
+      ];
+      chord = [
         h('h4', null, t.chordTitle), h('p', null, text.chordIntro), note(t.chordDevice),
         control(t.chordOn, t.chordOnHelp, toggleButton(t.chordOn, () => state.chord.on, (on) => setMode('chord', {
           on, mode: 'key', type: smartTypes.includes(state.chord.type) ? state.chord.type : 'triad',
@@ -233,16 +245,16 @@ export function mountScaleChordPanel(container, { scope }) {
           options: minorOptions,
           read: () => (state.chord.minor ? 'minor' : 'major'),
           write: (value) => setMode('chord', { minor: value === 'minor', mode: 'key' }),
-        }, syncs)));
+        }, syncs)),
+      ];
     }
-    rows.push(...lastChordRow(scope, syncs));
-    return rows;
-  });
+    return { head, scale, chord, last: lastChordRow(scope, syncs) };
+  }, props.only);
 }
 
 // ---------------------------------------------------------------- keyboard settings
 
-export function mountKeyboardSettings(container, { scope }) {
+export function mountKeyboardSettings(container, { scope, props = {} }) {
   mountPanel(container, scope, 'mp-settings', (device, syncs) => {
     const text = T.settings;
     const curveOptions = [1, 2, 3, 4].map((n) => [String(n), String(n)]);
@@ -255,9 +267,9 @@ export function mountKeyboardSettings(container, { scope }) {
       name, help,
       toggleButton(name, () => bankState(bank), (on) => setMode('banks', { [bank]: on ? 1 : 0 }), syncs)));
 
-    return [
-      h('h3', null, text.title),
-      h('p', { class: 'mp-hint' }, text.hint),
+    return {
+      head: [h('h3', null, text.title), h('p', { class: 'mp-hint' }, text.hint)],
+      octave: [
       control(text.octave, text.octaveHelp, rangeControl({
         label: text.octave, min: -3, max: 3, read: () => state.octave, write: (v) => setMode('octave', v),
         format: (v) => (v > 0 ? `+${v}` : String(v)),
@@ -267,21 +279,30 @@ export function mountKeyboardSettings(container, { scope }) {
         format: (v) => (v > 0 ? `+${v}` : String(v)),
       }, syncs)),
       note(text.octaveDevice[device]),
+      ],
+      curves: [
       h('h4', null, text.curves),
       h('p', null, text.curvesIntro),
       h('ul', { class: 'muted mp-list' }, text.curveHelp.map((line) => h('li', null, line))),
       curve(text.curveKeys, 'keys'),
       curve(text.curvePads, 'pads'),
       note(text.curveDevice[device]),
+      ],
+      banks: [
       h('h4', null, text.banks),
       h('p', null, text.banksIntro),
       h('p', { class: 'mp-hint' }, text.banksHint),
       ...bankRows,
+      ],
+      info: [
       h('h4', null, text.infoTitle),
       h('p', { class: 'muted' }, text.infoIntro),
       h('dl', { class: 'mp-info' }, text.info[device].flatMap(([term, line]) => [h('dt', null, term), h('dd', null, line)])),
+      ],
+      reset: [
       h('div', { class: 'widget__row' }, button(T.common.reset, { title: T.common.resetHelp, onClick: resetModes })),
       h('p', { class: 'muted mp-control__help' }, T.common.resetHelp),
-    ];
-  });
+      ],
+    };
+  }, props.only);
 }

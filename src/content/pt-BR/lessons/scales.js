@@ -8,15 +8,15 @@ export default {
     {
       title: 'Tom e semitom',
       body: `<ul>
-  <li><b>Semitom</b>: a tecla vizinha. Mi para Fá;</li>
-  <li><b>Tom</b>: pula uma tecla. Dó para Ré.</li>
+  <li><b>Semitom</b>: a tecla <i>vizinha</i>. Mi para Fá;</li>
+  <li><b>Tom</b>: <i>pula</i> uma tecla. Dó para Ré.</li>
 </ul>`,
       stage: { focus: 'keys', keys: [64, 65, 60, 62] }
     },
     {
       title: 'Escala maior',
-      body: `<p>Padrão: <b>T T S T T T S</b>. Em Dó, só teclas brancas.</p>
-<div class="callout callout--try"><b>Tente</b><p>Troque para Sol e Fá e veja quais pretas entram.</p></div>`,
+      body: `<p>O padrão é <b>T T S T T T S</b>. Em Dó, você usa só teclas brancas.</p>
+<p class="do">Mude para Sol e depois para Fá e veja quais teclas pretas entram.</p>`,
       stage: { focus: 'keys' },
       widget: { name: 'scaleExplorer', props: {} }
     },
@@ -24,7 +24,7 @@ export default {
       title: 'Maior e menor',
       body: `<ul>
   <li>A menor tem outro padrão: <b>T S T T S T T</b>;</li>
-  <li>Ela soa mais triste;</li>
+  <li>Ela soa mais <i>triste</i> que a maior;</li>
   <li>Lá menor usa as mesmas teclas de Dó maior.</li>
 </ul>`,
       stage: { focus: 'keys', keys: [69, 71, 72, 74, 76, 77, 79, 81] }

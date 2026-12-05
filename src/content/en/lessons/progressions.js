@@ -7,11 +7,11 @@ export default {
   steps: [
     {
       title: 'Degrees',
-      body: '<p>Chords get Roman numerals: capital is major, lowercase is minor. <b>I V vi IV</b> in C is <b>C G Am F</b>.</p>'
+      body: '<p>Each chord gets a Roman numeral: a <i>capital</i> is major and <i>lowercase</i> is minor. <b>I V vi IV</b> in C is <b>C G Am F</b>.</p>'
     },
     {
       title: 'Play along',
-      body: '<p>Listen to the progression and play along.</p>',
+      body: '<p class="do">Listen to the progression and play along.</p>',
       stage: { focus: 'keys' },
       widget: { name: 'progressionPlayer', props: {} }
     },
@@ -20,7 +20,7 @@ export default {
       body: `<ul>
   <li>Full chord on beat 1;</li>
   <li>Low note on beat 1 and chord on the others;</li>
-  <li>Arpeggio: one note at a time.</li>
+  <li><b>Arpeggio</b>: one note at a time.</li>
 </ul>`
     }
   ]

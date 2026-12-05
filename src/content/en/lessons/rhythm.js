@@ -8,14 +8,14 @@ export default {
     {
       title: 'Pulse and tempo',
       body: `<ul>
-  <li><b>Pulse</b>: the steady beat, like tapping your foot;</li>
-  <li><b>Tempo</b>: the speed, in bpm. 60 bpm is one beat per second;</li>
-  <li><b>Measure</b>: groups of beats. In 4/4, count 1 2 3 4.</li>
+  <li><b>Pulse</b>: the <i>steady</i> beat, like tapping your foot;</li>
+  <li><b>Tempo</b>: the <i>speed</i>, in bpm. 60 bpm is one beat per second;</li>
+  <li><b>Measure</b>: <i>groups</i> of beats. In 4/4, count 1 2 3 4.</li>
 </ul>`
     },
     {
       title: 'Metronome',
-      body: '<p>Play one note on each click, at 60 bpm.</p>',
+      body: '<p class="do">Play one note on each click, at 60 bpm.</p>',
       stage: { focus: 'keys' },
       widget: { name: 'metronome', props: {} }
     },

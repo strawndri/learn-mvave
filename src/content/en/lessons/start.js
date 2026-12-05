@@ -7,11 +7,11 @@ export default {
   steps: [
     {
       title: 'What your keyboard is',
-      body: `<p>The {device} is a <b>MIDI controller keyboard</b>. It sends the notes to your computer or phone, and the sound comes out there.</p>
+      body: `<p>The {device} is a <b>MIDI controller keyboard</b>. It sends the notes to your computer or phone. The sound comes out there.</p>
 <p class="muted">The buttons are a little different between the Pro and the Elite. If you are not sure, check your manual.</p>`,
       variants: {
         smk25: {
-          body: `<p>The {device} is a <b>MIDI controller keyboard</b>. It sends the notes to your computer or phone, and the sound comes out there.</p>
+          body: `<p>The {device} is a <b>MIDI controller keyboard</b>. It sends the notes to your computer or phone. The sound comes out there.</p>
 <p class="muted">It has 25 keys, 8 pads and 8 knobs. If you are not sure, check the manual.</p>`
         }
       }
@@ -21,14 +21,14 @@ export default {
       body: `<ol>
   <li>Plug the keyboard into your computer with the {usb} cable from the box;</li>
   <li>Open this site in <b>Chrome</b> or <b>Edge</b>;</li>
-  <li>Click <b>Connect keyboard</b> at the top and accept;</li>
+  <li>At the top of the site, click <b>Connect keyboard</b> and accept;</li>
   <li>Press a key: it lights up on the screen.</li>
 </ol>`,
       hint: 'If you see "permission denied", click the lock next to the address and allow MIDI.'
     },
     {
       title: 'Test the sound',
-      body: '<p>No keyboard? Click the keys or use <kbd>A</kbd> to <kbd>K</kbd> on your computer. <kbd>Z</kbd> and <kbd>X</kbd> change the octave.</p>',
+      body: '<p class="do">No keyboard? Click the keys or use <kbd>A</kbd> to <kbd>K</kbd> on your computer.</p><p><kbd>Z</kbd> and <kbd>X</kbd> change the <b>octave</b>.</p>',
       stage: { focus: 'keys' }
     },
     {

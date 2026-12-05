@@ -9,14 +9,14 @@ export default {
       title: 'Como estudar',
       body: `<ol>
   <li>Ouça a música antes;</li>
-  <li>Estude um pedaço pequeno de cada vez;</li>
-  <li>Toque devagar, sem errar;</li>
+  <li>Estude um pedaço <i>pequeno</i> de cada vez;</li>
+  <li>Toque <i>devagar</i> e sem errar;</li>
   <li>Depois junte os pedaços.</li>
 </ol>`
     },
     {
       title: 'Pratique',
-      body: '<p>Toque a tecla verde. A música espera você.</p>',
+      body: '<p class="do">Toque a <b>tecla verde</b>. A música espera você.</p>',
       stage: { focus: 'keys' },
       widget: { name: 'songTrainer', props: {} }
     },

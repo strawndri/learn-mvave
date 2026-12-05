@@ -3,13 +3,15 @@ import { readStored, writeStored } from '../utils/storage.js';
 
 /**
  * Lesson progress and the "energy" score that rewards practice.
- * Stored as { steps: { lessonId: [stepIndex] }, lessons: [lessonId], energy, notes: { lessonId: text } }.
+ * Stored as { steps: { lessonId: [stepIndex] }, lessons: [lessonId], energy, notes: { lessonId: text },
+ * last: { lessonId: stepIndex } }. `last` is the step the player saw last, so a lesson opens where they stopped.
  */
 
 export const ENERGY_REWARD = { step: 10, quizAnswer: 5, lesson: 30 };
 const ENERGY_PER_LEVEL = 100;
 
 const data = readStored('progress', { steps: {}, lessons: [], energy: 0, notes: {} });
+data.last ??= {}; // older saves have no `last`
 
 function save() {
   writeStored('progress', data);
@@ -54,5 +56,20 @@ export const getLessonNote = (lessonId) => data.notes[lessonId] || '';
 
 export function saveLessonNote(lessonId, text) {
   data.notes[lessonId] = text;
+  writeStored('progress', data);
+}
+
+/** The step to open when a lesson is picked from a list: the last one seen, else the first not done. */
+export function getResumeStep(lessonId, stepCount) {
+  const last = data.last[lessonId];
+  if (Number.isInteger(last) && last < stepCount) return last;
+  for (let index = 0; index < stepCount; index++) if (!isStepDone(lessonId, index)) return index;
+  return 0;
+}
+
+/** Remember the step on screen. Saved without the change event: nothing on screen depends on it. */
+export function saveLastStep(lessonId, stepIndex) {
+  if (data.last[lessonId] === stepIndex) return;
+  data.last[lessonId] = stepIndex;
   writeStored('progress', data);
 }

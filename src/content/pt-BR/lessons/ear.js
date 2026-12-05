@@ -7,19 +7,19 @@ export default {
   steps: [
     {
       title: 'Notas',
-      body: '<p>Use o Dó como referência. 5 minutos por dia já ajudam.</p>',
+      body: '<p>Use o <b>Dó</b> como ponto de partida. Cinco minutos por dia já ajudam.</p>',
       stage: { focus: 'keys' },
       widget: { name: 'noteEarQuiz', props: {} }
     },
     {
       title: 'Intervalos',
-      body: '<p>Duas notas, uma depois da outra. Qual a distância?</p>',
+      body: '<p class="do">Ouça duas notas, uma depois da outra. Qual é a <b>distância</b> entre elas?</p>',
       stage: { focus: 'keys' },
       widget: { name: 'intervalEarQuiz', props: {} }
     },
     {
       title: 'Acordes',
-      body: '<p>Maior soa alegre. Menor soa triste.</p>',
+      body: '<p>Acorde <b>maior</b> soa <i>alegre</i>. Acorde <b>menor</b> soa <i>triste</i>.</p>',
       stage: { focus: 'keys' },
       widget: { name: 'chordEarQuiz', props: {} }
     }

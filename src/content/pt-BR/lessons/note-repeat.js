@@ -8,23 +8,24 @@ export default {
   steps: [
     {
       title: 'Segure um pad e ele repete',
-      body: `<p>Com o <b>NOTE REPEAT</b> ligado, um pad que você segura toca de novo e de novo, no andamento. É ótimo para hi-hats rápidos e rufos de bateria.</p>
-<p>Clique em <b>REPEAT</b> no desenho (ele acende) e segure um pad com o mouse.</p>`,
+      body: `<p>Com o <b>NOTE REPEAT</b> ligado, o pad que você segura toca de novo e de novo, no andamento.</p>
+<p class="do">Clique em <b>REPEAT</b> no desenho e segure um pad com o mouse.</p>`,
       stage: { focus: 'pads' },
       task: { type: 'pad', index: 2 },
-      widget: { name: 'repeatPanel', props: {} }
+      widget: { name: 'repeatPanel', props: { only: ['on'] } }
     },
     {
       title: 'Ajustes',
       body: `<ul>
-  <li><b>Tempo</b> e <b>Rate</b>: a velocidade das batidas;</li>
-  <li><b>Gate</b>: quanto tempo cada batida dura;</li>
-  <li><b>Swing</b>: dá balanço às batidas;</li>
-  <li><b>Latch</b>: o pad continua repetindo depois que você solta. Aperte de novo para parar.</li>
+  <li><b>Tempo</b> e <b>Rate</b>: a <i>velocidade</i> das batidas;</li>
+  <li><b>Gate</b>: quanto cada batida <i>dura</i>;</li>
+  <li><b>Swing</b>: batidas mais gingadas;</li>
+  <li><b>Latch</b>: o pad segue <i>repetindo</i> depois que você solta.</li>
 </ul>
-<p class="muted">Com o Latch ligado, o botão NOTE REPEAT não desliga a repetição. Desligue o Latch primeiro.</p>`,
+<p class="do">Ligue o Latch e solte o pad. Para parar, aperte o pad de novo.</p>
+<p class="muted">Com o Latch ligado, o NOTE REPEAT não para a repetição. Desligue o Latch antes.</p>`,
       stage: { focus: 'pads' },
-      widget: { name: 'repeatPanel', props: {} }
+      widget: { name: 'repeatPanel', props: { only: ['on', 'speed', 'latch'] } }
     }
   ]
 };

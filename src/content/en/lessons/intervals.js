@@ -21,7 +21,7 @@ export default {
     },
     {
       title: 'Explore',
-      body: '<p>Pick a note and an interval, and listen.</p>',
+      body: '<p class="do">Pick a note and an interval and listen.</p>',
       stage: { focus: 'keys' },
       widget: { name: 'intervalExplorer', props: {} }
     },

@@ -18,7 +18,7 @@ export default {
     },
     {
       title: '8 semanas',
-      body: '<p class="muted">Marque o que já fez. Fica salvo neste navegador.</p>',
+      body: '<p class="do">Marque o que já fez.</p><p class="muted">Fica salvo neste navegador.</p>',
       widget: { name: 'studyPlan', props: {} }
     }
   ]

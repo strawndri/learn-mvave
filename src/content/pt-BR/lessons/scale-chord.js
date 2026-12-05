@@ -7,61 +7,62 @@ export default {
   steps: [
     {
       title: 'Modo de escala',
-      body: `<p>No <b>modo de escala</b>, toda tecla que você aperta cai em uma nota da escala escolhida. Uma tecla fora da escala é movida para a nota mais próxima dela, então você não toca nota "errada".</p>
-<p>Clique em <b>SCALE</b> no desenho, escolha C maior e toque as teclas pretas. Elas soam como teclas brancas.</p>
-<p class="muted">No teclado, a tela mostra as notas da escala em azul. Uma nota errada aparece em cinza e é corrigida.</p>`,
+      body: `<p>No <b>modo de escala</b>, a tecla fora da escala vai para a nota <i>mais próxima</i> dela. Por isso não existe nota "errada".</p>
+<p class="do">Clique em <b>SCALE</b> no desenho, escolha C maior e toque as teclas pretas.</p>
+<p class="muted">Na tela, as notas da escala ficam azuis e as corrigidas, cinza.</p>`,
       stage: { focus: 'buttons' },
-      widget: { name: 'scaleChordPanel', props: {} },
+      widget: { name: 'scaleChordPanel', props: { only: ['scale'] } },
       variants: {
         smk25: {
           title: 'Smart scale',
-          body: `<p>Com a <b>smart scale</b>, toda tecla que você aperta cai em uma nota da escala escolhida. Uma tecla fora da escala é movida para uma nota da escala.</p>
-<p>Para escolher no teclado: segure <b>SC/CH</b>, aperte a tecla (C a B) no lado esquerdo do teclado, depois Major ou Minor no lado direito. Para sair, segure SC/CH e aperte "off" no lado esquerdo.</p>
-<p>Aqui: clique em <b>SC/CH</b> no desenho, escolha uma tonalidade e toque as teclas pretas.</p>`
+          body: `<p>Com a <b>smart scale</b>, a tecla fora da escala vai para uma nota da escala.</p>
+<p>No teclado: segure <b>SC/CH</b>, aperte uma tecla (C a B) à esquerda e depois Major ou Minor à direita. Para sair, segure SC/CH e aperte "off" à esquerda.</p>
+<p class="do">Aqui: clique em <b>SC/CH</b>, escolha uma tonalidade e toque as teclas pretas.</p>`
         }
       }
     },
     {
       title: 'Tipos de escala',
-      body: `<p>O SMK-37 Pro tem estas escalas: Major (maior), Minor (menor), Dorian (dórica), Lydian (lídia), pentatônica maior, pentatônica menor e cinco escalas "World" (do mundo).</p>
-<p>Escolha uma escala e toque todas as teclas, da esquerda para a direita. Ouça como o clima muda.</p>
-<p class="muted">O manual não diz quais escalas World estão no teclado. O app usa cinco escalas comuns como exemplo.</p>`,
+      body: `<p>O SMK-37 Pro tem Major, Minor, Dorian, Lydian, pentatônica maior, pentatônica menor e cinco escalas "World".</p>
+<p class="do">Escolha uma escala e toque da esquerda para a direita. Ouça como o clima muda.</p>
+<p class="muted">O manual não diz quais são as World. O app usa cinco comuns como exemplo.</p>`,
       stage: { focus: 'keys' },
-      widget: { name: 'scaleChordPanel', props: {} },
+      widget: { name: 'scaleChordPanel', props: { only: ['scale'] } },
       variants: {
         smk25: {
-          body: `<p>O SMK-25 tem maior e menor. Teste C maior e depois C menor com as mesmas teclas: a menor soa mais triste.</p>`
+          body: `<p>O SMK-25 tem maior e menor.</p>
+<p class="do">Teste C maior e depois C menor com as mesmas teclas: a menor soa mais triste.</p>`
         }
       }
     },
     {
       title: 'Modo de acorde',
-      body: `<p>No <b>modo de acorde</b>, uma tecla toca um acorde inteiro. A tecla que você aperta é a nota raiz do acorde.</p>
+      body: `<p>No <b>modo de acorde</b>, uma tecla toca um acorde inteiro. A tecla é a nota <i>raiz</i>.</p>
 <ul>
-  <li><b>Chord</b>: Major (maior), Minor (menor), Diminished (diminuto) ou Augmented (aumentado);</li>
-  <li><b>Type</b>: Triad (tríade, 3 notas), ou notas a mais em cima: 7th (sétima), 9th (nona), 11th (décima primeira), 13th (décima terceira).</li>
+  <li><b>Chord</b>: Major, Minor, Diminished ou Augmented;</li>
+  <li><b>Type</b>: Triad (3 notas) ou com notas a mais: 7th, 9th, 11th, 13th.</li>
 </ul>
-<p>Clique em <b>CHORD</b> no desenho e toque uma tecla de cada vez.</p>`,
+<p class="do">Clique em <b>CHORD</b> no desenho e toque uma tecla de cada vez.</p>`,
       stage: { focus: 'buttons' },
-      widget: { name: 'scaleChordPanel', props: {} },
+      widget: { name: 'scaleChordPanel', props: { only: ['chord', 'last'] } },
       variants: {
         smk25: {
           title: 'Smart chord',
-          body: `<p>Com o <b>smart chord</b>, uma tecla toca um acorde inteiro, e todo acorde combina com a tonalidade escolhida. Em C maior, D toca D menor e G toca G maior, como uma música de verdade em C.</p>
+          body: `<p>Com o <b>smart chord</b>, uma tecla toca um acorde que <i>combina</i> com a tonalidade. Em C maior, D toca D menor e G toca G maior.</p>
 <ul>
-  <li><b>Type</b>: Triad (tríade), 7th (sétima), 9th (nona) ou Random (aleatório);</li>
-  <li>Tonalidade <b>maior ou menor</b>, e a nota da tonalidade (C a B).</li>
+  <li><b>Type</b>: Triad, 7th, 9th ou Random;</li>
+  <li>Tonalidade <b>maior ou menor</b> e a nota (C a B).</li>
 </ul>
-<p class="muted">No teclado: segure SC/CH e aperte as teclas do lado direito do teclado. Para sair, segure SC/CH e aperte "off" no lado direito.</p>`
+<p class="muted">No teclado: segure SC/CH e aperte as teclas à direita. Para sair, segure SC/CH e aperte "off" à direita.</p>`
         }
       }
     },
     {
       title: 'Os dois juntos',
-      body: `<p>Os modos de escala e de acorde podem ficar ligados ao mesmo tempo. Desligar um mantém o outro ligado.</p>
-<p>Teste também com o arpejador: segure uma tecla no modo de acorde com o ARP ligado, e o acorde toca como arpejo.</p>`,
+      body: `<p>Você pode ligar escala e acorde <i>ao mesmo tempo</i>. Desligar um não desliga o outro.</p>
+<p class="do">Teste com o arpejador: com ARP ligado, segure uma tecla no modo de acorde e ele toca como arpejo.</p>`,
       stage: { focus: 'keys' },
-      widget: { name: 'scaleChordPanel', props: {} }
+      widget: { name: 'scaleChordPanel', props: { only: ['scale', 'chord', 'last'] } }
     }
   ]
 };

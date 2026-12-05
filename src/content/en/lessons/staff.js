@@ -9,8 +9,8 @@ export default {
       title: 'Staff and clefs',
       body: `<ul>
   <li>Notes sit on 5 lines. The higher on the staff, the higher the sound;</li>
-  <li><b>Treble clef</b>: right hand;</li>
-  <li><b>Bass clef</b>: left hand.</li>
+  <li><b>Treble clef</b>: <i>right</i> hand;</li>
+  <li><b>Bass clef</b>: <i>left</i> hand.</li>
 </ul>
 <p class="muted">Middle C sits on the short line between the two.</p>`,
       visual: {
@@ -28,7 +28,7 @@ export default {
     },
     {
       title: 'Notes in the treble clef',
-      body: '<p>See the lines and spaces of the treble clef with the note names.</p>',
+      body: '<p>The lines and spaces of the treble clef, with the name of each note.</p>',
       visual: {
         name: 'staff',
         props: { clef: 'treble', notes: [64, 67, 71, 74, 77, 65, 69, 72, 76], labels: true }
@@ -37,15 +37,15 @@ export default {
     {
       title: 'Signs',
       body: `<ul>
-  <li><b>♯</b> raises a half step;</li>
-  <li><b>♭</b> lowers a half step;</li>
+  <li><b>♯</b> <i>raises</i> a half step;</li>
+  <li><b>♭</b> <i>lowers</i> a half step;</li>
   <li><b>♮</b> cancels the sign;</li>
   <li><b>p</b> is soft and <b>f</b> is loud.</li>
 </ul>`
     },
     {
       title: 'Practice',
-      body: '<p>Say the name of the note. You can also play it on the keyboard.</p>',
+      body: '<p class="do">Say the name of the note. You can also play it on the keyboard.</p>',
       stage: { focus: 'keys' },
       widget: { name: 'staffQuiz', props: {} }
     }

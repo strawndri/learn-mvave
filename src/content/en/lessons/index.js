@@ -1,4 +1,5 @@
 // Lesson list and modules, in teaching order
+import midiBasics from './midi-basics.js';
 import start from './start.js';
 import device from './device.js';
 import notes from './notes.js';
@@ -33,6 +34,7 @@ export const MODULES = [
 ];
 
 export const LESSONS = [
+  midiBasics,
   start,
   device,
   notes,

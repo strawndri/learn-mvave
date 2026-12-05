@@ -9,14 +9,14 @@ export default {
       title: 'How to practice',
       body: `<ol>
   <li>Listen to the song first;</li>
-  <li>Practice one small piece at a time;</li>
-  <li>Play slowly, without mistakes;</li>
+  <li>Practice one <i>small</i> piece at a time;</li>
+  <li>Play <i>slowly</i> and without mistakes;</li>
   <li>Then put the pieces together.</li>
 </ol>`
     },
     {
       title: 'Practice',
-      body: '<p>Play the green key. The song waits for you.</p>',
+      body: '<p class="do">Play the <b>green key</b>. The song waits for you.</p>',
       stage: { focus: 'keys' },
       widget: { name: 'songTrainer', props: {} }
     },

@@ -38,7 +38,7 @@ const percent = (number) => `${Math.round(number)}%`;
  * phrase), and change the PARA page (algorithm, feedback, mono/poly, volume) and the FX page
  * (cutoff, distortion, reverb, delay).
  */
-export function mountSoundLab(container, { scope }) {
+export function mountSoundLab(container, { scope, props = {} }) {
   let timers = [];
   let sounding = new Set();
   let shownBank = synth.getSoundState().bank;
@@ -120,29 +120,36 @@ export function mountSoundLab(container, { scope }) {
   }
   scope.on('sound:change', refresh);
 
-  container.append(h('div', { class: 'widget sound-lab' },
-    h('div', { class: 'widget__row' }, powerButton),
-    h('p', { class: 'muted' }, T.onHelp),
-    notice,
-    h('div', { class: 'widget__row', role: 'group', 'aria-label': T.banks }, ...bankButtons),
-    h('p', { class: 'muted' }, T.bankHelp),
-    patchList,
-    h('p', { class: 'muted' }, T.patchHelp),
-    h('div', { class: 'widget__row' },
+  // Named parts of the lab, in order. A lesson step passes `only` to show just the parts it talks about.
+  const parts = {
+    power: [h('div', { class: 'widget__row' }, powerButton), h('p', { class: 'muted' }, T.onHelp), notice],
+    patches: [
+      h('div', { class: 'widget__row', role: 'group', 'aria-label': T.banks }, ...bankButtons),
+      h('p', { class: 'muted' }, T.bankHelp),
+      patchList,
+      h('p', { class: 'muted' }, T.patchHelp),
+    ],
+    play: [h('div', { class: 'widget__row' },
       button(T.playAgain, { primary: true, onClick: playPhrase }),
-      button(T.stop, { onClick: stopPhrase })),
-    h('div', { class: 'widget__columns sound-lab__pages' },
-      h('section', null,
-        h('h4', null, T.para),
-        algorithm.element,
-        algorithmShape,
-        feedback.element,
-        h('div', { class: 'sound-lab__control' },
-          h('div', { class: 'widget__row', role: 'group', 'aria-label': T.voices }, `${T.voices} `, polyButton, monoButton),
-          h('small', { class: 'muted' }, T.voicesHelp)),
-        volume.element),
-      h('section', null,
-        h('h4', null, T.fx),
-        ...Object.values(fxSliders).map((control) => control.element)))));
+      button(T.stop, { onClick: stopPhrase }))],
+    para: [h('section', null,
+      h('h4', null, T.para),
+      algorithm.element,
+      algorithmShape,
+      feedback.element,
+      h('div', { class: 'sound-lab__control' },
+        h('div', { class: 'widget__row', role: 'group', 'aria-label': T.voices }, `${T.voices} `, polyButton, monoButton),
+        h('small', { class: 'muted' }, T.voicesHelp)),
+      volume.element)],
+    fx: [h('section', null,
+      h('h4', null, T.fx),
+      ...Object.values(fxSliders).map((control) => control.element))],
+  };
+  const only = props.only?.length ? props.only : null;
+  const pick = (names) => names.flatMap((name) => parts[name] ?? []);
+  container.append(h('div', { class: 'widget sound-lab' },
+    ...(only
+      ? pick(only)
+      : [...pick(['power', 'patches', 'play']), h('div', { class: 'widget__columns sound-lab__pages' }, ...pick(['para', 'fx']))])));
   refresh();
 }
