@@ -35,7 +35,8 @@ export function lowerText(text) {
   });
 }
 
-const SKIP = 'script, style, textarea, input, [contenteditable], .smk37__screen, .edit-bar, .edit-pop, .edit-toast'; // the drawn screen copies the real one
+// `.keep-case` marks ids shown as text, like the bank letters A to H.
+const SKIP = 'script, style, textarea, input, [contenteditable], .keep-case, .smk37__screen, .edit-bar, .edit-pop, .edit-toast'; // the drawn screen copies the real one
 
 function lowerNode(node) {
   const parent = node.parentElement;

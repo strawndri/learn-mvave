@@ -1,6 +1,7 @@
 import { BANK_IDS, BANKS, getPatch } from '../content/index.js';
 import { events } from '../utils/events.js';
 import { playDrumNote } from './drums.js';
+import { createAnalogVoice } from './analog.js';
 import { createFmVoice } from './fm.js';
 
 /**
@@ -10,7 +11,8 @@ import { createFmVoice } from './fm.js';
  *
  * It also copies the SMK-37 Pro internal sound: when it is on (PATCH button or
  * `setPatchEnabled(true)`), notes use the FM patch picked in banks A to D (see fm.js),
- * shaped by the PARA page. The FX page (cutoff, distortion, delay, reverb) sits after
+ * shaped by the PARA page. Banks E to H are extras of this site, mostly analog-style patches
+ * (see analog.js); they go through the same bus, PARA volume and FX. The FX page (cutoff, distortion, delay, reverb) sits after
  * everything the app plays.
  *
  * Signal path:
@@ -63,6 +65,7 @@ let fmBus = null; // volume of the internal sound (PARA volume)
 let expressionGain = null;
 let fx = null; // the effect nodes, see buildFxChain
 let buses = null; // { keys, pads, click }: one gain per part of the mixer
+let lastFrequency = null; // the last note of the internal sound, where a glide starts
 
 /** The mixer, all 0..1 like a fader. MIX_UNITY is the fader spot that leaves the level as it was. */
 const MIX_UNITY = 0.8;
@@ -293,15 +296,24 @@ export function setPatchEnabled(on) {
   events.emit('sound:change');
 }
 
-/** Pick a preset: `bank` is 'A'..'D' or 0..3, `index` is 0..7. Loads its algorithm and feedback into PARA. */
+/**
+ * Pick a preset: `bank` is 'A'..'H' or 0..7, `index` is 0..7. An FM patch loads its algorithm and
+ * feedback into PARA. An analog patch has neither; it sets mono on or off, because a lead with a
+ * glide only makes sense one note at a time.
+ */
 export function selectPatch(bank, index) {
   const b = bankIndex(bank);
   const patch = getPatch(b, index);
   if (!patch) return;
   sound.bank = b;
   sound.patch = index;
-  sound.para.algorithm = patch.algorithm;
-  sound.para.feedback = patch.feedback;
+  if (patch.engine === 'analog') {
+    sound.para.mono = Boolean(patch.mono);
+  } else {
+    sound.para.algorithm = patch.algorithm;
+    sound.para.feedback = patch.feedback;
+    sound.para.mono = false;
+  }
   events.emit('sound:change');
 }
 
@@ -344,9 +356,11 @@ function stopVoice(midi, { fast = false } = {}) {
     gain.setValueAtTime(current, now);
   }
   gain.setTargetAtTime(0, now, releaseSeconds / 4);
-  for (const { oscillator } of voice.partials) {
+  // `sources` are extra sources of a voice (the vibrato LFO of an analog patch) that must end with the note.
+  const sources = [...voice.partials.map(({ oscillator }) => oscillator), ...(voice.sources || [])];
+  for (const source of sources) {
     try {
-      oscillator.stop(now + releaseSeconds * 2 + 0.1);
+      source.stop(now + releaseSeconds * 2 + 0.1);
     } catch {
       /* already stopped */
     }
@@ -369,19 +383,19 @@ function stopAllVoices() {
   for (const midi of [...voices.keys()]) stopVoice(midi, { fast: true });
 }
 
-/** Start a note with the current FM patch. */
+/** Start a note with the current patch of the internal sound (FM or analog). */
 function fmNoteOn(ctx, midi, velocity) {
+  const patch = getPatch(sound.bank, sound.patch);
+  const frequency = midiToFrequency(midi);
+  const held = voices.size > 0;
   if (sound.para.mono) for (const other of [...voices.keys()]) stopVoice(other, { fast: true });
-  const voice = createFmVoice(ctx, {
-    destination: fmBus,
-    vibrato: vibratoGain,
-    frequency: midiToFrequency(midi),
-    velocity,
-    patch: getPatch(sound.bank, sound.patch),
-    algorithm: sound.para.algorithm,
-    feedback: sound.para.feedback,
-    bendCents,
-  });
+  const common = { destination: fmBus, vibrato: vibratoGain, frequency, velocity, patch, bendCents };
+  const voice = patch.engine === 'analog'
+    // A mono lead always slides from the last note, like the portamento of a classic synth.
+    // In poly a slide only makes sense while another note is still held.
+    ? createAnalogVoice(ctx, { ...common, fromFrequency: patch.glide && (sound.para.mono || held) ? lastFrequency : null })
+    : createFmVoice(ctx, { ...common, algorithm: sound.para.algorithm, feedback: sound.para.feedback });
+  lastFrequency = frequency;
   voices.set(midi, { ...voice, sustained: false });
 }
 

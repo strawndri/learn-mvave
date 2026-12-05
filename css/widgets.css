@@ -146,3 +146,6 @@
 .sound-lab__value { min-width: 2.6rem; text-align: right; color: #fff; }
 @media (max-width: 640px) { .sound-lab__pages { grid-template-columns: 1fr; } }
 /* end sound lab */
+.sound-lab__tag { padding: 1px 6px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 10px; font-weight: 600; color: var(--mint); }
+.sound-lab__control.is-disabled { opacity: 0.45; }
+.sound-lab__analog { margin: 0.2rem 0 0.4rem; color: var(--mint-soft); }
