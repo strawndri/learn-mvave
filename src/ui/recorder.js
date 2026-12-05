@@ -1,4 +1,4 @@
-import { canRecord, extensionFor, formatDuration, startRecording } from '../audio/recorder.js';
+import { canRecord, extensionFor, formatDuration, startRecording, toWav } from '../audio/recorder.js';
 import { UI } from '../content/index.js';
 import { h } from '../utils/dom.js';
 
@@ -47,10 +47,12 @@ export function createRecorder(scope) {
     recording = null;
     clearInterval(tick);
     drawButton();
-    const { blob, mimeType, ms } = await current.stop();
-    if (!blob.size) return;
+    const recorded = await current.stop();
+    if (!recorded.blob.size) return;
+    // The take is saved as WAV; if the browser cannot decode it, the original file is kept.
+    const { blob, mimeType } = await toWav(recorded);
     takeCount += 1;
-    takes.unshift({ number: takeCount, url: URL.createObjectURL(blob), ms, extension: extensionFor(mimeType) });
+    takes.unshift({ number: takeCount, url: URL.createObjectURL(blob), ms: recorded.ms, extension: extensionFor(mimeType) });
     drawTakes();
   }
 
