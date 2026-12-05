@@ -1,4 +1,4 @@
-import { BANK_IDS, BANKS, getPatch } from '../content/en/patches.js';
+import { BANK_IDS, BANKS, getPatch } from '../content/index.js';
 import { events } from '../utils/events.js';
 import { createFmVoice } from './fm.js';
 
@@ -20,7 +20,7 @@ import { createFmVoice } from './fm.js';
  * and the lowpass is bypassed, so the sound is the same as without the chain.
  */
 
-const MASTER_SCALE = 0.6;
+const MASTER_SCALE = 1.2;
 const VIBRATO_RATE_HZ = 5.5;
 const MAX_VIBRATO_CENTS = 45;
 
